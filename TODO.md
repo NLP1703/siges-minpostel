@@ -1,30 +1,27 @@
-# TODO - Fix Calendrier Semaine & Créneaux
+# Plan de débogage et réparation erreur 500 /api/auth/resend-otp
 
-## Problèmes identifiés
-1. Les réservations ne s'affichaient pas dans le calendrier de la semaine
-2. Les créneaux réservés apparaissaient toujours comme "disponibles"
-3. Le backend ne traitait pas les filtres `date_debut`/`date_fin`
+## ✅ Étape 1: Analyse fichiers complétée
+- ✅ init-db.sql lu (tables utilisateurs/salles/reservations + admin/salles test)
+- ✅ Scripts npm installés potentiellement
 
-## Fichiers modifiés
-- [x] `frontend/src/components/calendrier/CalendrierSemaine.jsx` - Normalisation date/heure pour comparaison
-- [x] `frontend/src/components/calendrier/CreneauCell.jsx` - Correction tooltips (orthographe)
-- [x] `backend/controllers/reservationController.js` - Ajout date_debut/date_fin
+## ✅ Étape 2: CD backend
+- ✅ Position backend/ 
 
-## Corrections appliquées
+## ✅ Étape 3: Démarrer serveur
+- [ ] `npm run dev` en cours
 
-### 1. CalendrierSemaine.jsx
-- Normalisation de `r.date` : gère les objets `Date` JavaScript et les strings ISO retournées par MySQL
-- Normalisation de `r.heure_debut` / `r.heure_fin` : tronque les secondes (`HH:MM:SS` → `HH:MM`) pour permettre la comparaison lexicographique avec les créneaux du calendrier
+## ⏳ Étape 4: Setup DB
+- [ ] Exécuter `mysql -u root -p siges_minpostel < backend/scripts/init-db.sql`
+- [ ] seed-data.sql optionnel
 
-### 2. CreneauCell.jsx
-- `Creaneau disponible` → `Créneau disponible`
-- `Salle occupee` → `Salle occupée`
+## ⏳ Étape 5: Config .env
+- [ ] Copier .env.example → .env
+- [ ] Ajouter SMTP
 
-### 3. reservationController.js
-- Ajout des filtres `date_debut` → `dateDebut` et `date_fin` → `dateFin` transmis au modèle
+## ⏳ Étape 6: Test
+- [ ] curl POST /api/auth/resend-otp
+- [ ] Frontend OTP
 
-## Résultat attendu
-- Les réservations s'affichent correctement sur le calendrier de la semaine (couleur rouge pour validées, orange pour tampon)
-- Les créneaux occupés affichent le tooltip "Salle occupée" et ne sont plus cliquables
-- Le Dashboard filtre correctement les réservations sur la plage de la semaine en cours
+**Statut: Backend/ - npm run dev échoue malgré deps installées et package.json OK. Test `npx nodemon server.js`. Si DB erreur, setup MySQL next. Cause possible: nodemon not found in PATH ou node_modules issue.**
+
 

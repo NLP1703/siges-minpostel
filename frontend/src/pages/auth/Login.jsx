@@ -41,8 +41,20 @@ export function Login() {
         navigate('/dashboard');
       }
     } catch (err) {
-      const msg = err.response?.data?.message || 'Erreur de connexion';
-      setGlobalError(msg);
+      // Vérifier si le compte nécessite une confirmation
+      if (err.response?.data?.requiresConfirmation) {
+        const email = err.response.data.email;
+        localStorage.setItem('pendingVerificationEmail', email);
+        setGlobalError(
+          <span>
+            {err.response.data.message}{' '}
+            <Link to="/verify-otp" state={{ email }}>Confirmer mon compte</Link>
+          </span>
+        );
+      } else {
+        const msg = err.response?.data?.message || 'Erreur de connexion';
+        setGlobalError(msg);
+      }
     } finally {
       setLoading(false);
     }

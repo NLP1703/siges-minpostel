@@ -14,7 +14,7 @@ exports.register = async (req, res) => {
       throw new ApiError('Email déjà utilisé', 409);
     }
 
-    // Créer l'utilisateur
+    // Créer l'utilisateur (non confirmé par défaut)
     const utilisateur = await UtilisateurModel.creer({
       nom,
       prenom,
@@ -25,8 +25,58 @@ exports.register = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Compte créé avec succès',
-      userId: utilisateur.id
+      message: 'Compte créé avec succès. Veuillez vérifier votre email pour le code de confirmation.',
+      userId: utilisateur.id,
+      requiresConfirmation: true
+    });
+  } catch (error) {
+    handleError(res, error);
+  }
+};
+
+// Vérification du code OTP
+exports.verifyOtp = async (req, res) => {
+  try {
+    const { email, code } = req.body;
+
+    if (!email || !code) {
+      throw new ApiError('Email et code OTP requis', 400);
+    }
+
+    const result = await UtilisateurModel.verifyOtp(email, code);
+
+    if (!result.valid) {
+      return res.status(400).json({
+        success: false,
+        message: result.message,
+        expired: result.expired || false
+      });
+    }
+
+    res.json({
+      success: true,
+      message: result.message,
+      user: result.user
+    });
+  } catch (error) {
+    handleError(res, error);
+  }
+};
+
+// Renvoi du code OTP
+exports.resendOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      throw new ApiError('Email requis', 400);
+    }
+
+    const result = await UtilisateurModel.resendOtp(email);
+
+    res.json({
+      success: true,
+      message: 'Nouveau code de confirmation envoyé par email'
     });
   } catch (error) {
     handleError(res, error);
@@ -55,6 +105,16 @@ exports.login = async (req, res) => {
     // Vérifier que le compte est actif
     if (!utilisateur.actif) {
       throw new ApiError('Compte suspendu', 403);
+    }
+
+    // Vérifier que le compte est confirmé
+    if (!utilisateur.confirme) {
+      return res.status(403).json({
+        success: false,
+        message: 'Compte non confirmé. Veuillez vérifier votre email.',
+        requiresConfirmation: true,
+        email: email
+      });
     }
 
     // Générer le JWT

@@ -8,6 +8,11 @@ COLLATE utf8mb4_unicode_ci;
 
 USE siges_minpostel;
 
+-- Drop tables if they exist to avoid tablespace conflicts
+DROP TABLE IF EXISTS utilisateurs;
+DROP TABLE IF EXISTS salles;
+DROP TABLE IF EXISTS reservations;
+
 -- Table utilisateurs
 CREATE TABLE utilisateurs (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -18,11 +23,15 @@ CREATE TABLE utilisateurs (
   mot_de_passe VARCHAR(255) NOT NULL,
   role ENUM('user', 'admin') DEFAULT 'user',
   actif BOOLEAN DEFAULT TRUE,
+  confirme BOOLEAN DEFAULT FALSE,
+  otp_code VARCHAR(64),
+  otp_expiry DATETIME,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_email (email),
   INDEX idx_role (role),
-  INDEX idx_actif (actif)
+  INDEX idx_actif (actif),
+  INDEX idx_confirme (confirme)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Table salles
@@ -63,13 +72,14 @@ CREATE TABLE reservations (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Inserer un administrateur par defaut (passwd: AdminMinpostel123)
-INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role)
+INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe, role, confirme)
 VALUES (
   'Admin',
   'SIGES',
   'admin@siges-minpostel.cm',
   '$2a$12$vNcxEWL5kzp60FRQsA9L4OI6RzfRY8tVfq6.2PN/9mewiGMZvJVq2',
-  'admin'
+  'admin',
+  TRUE
 );
 
 -- Inserer quelques salles de test avec photos

@@ -7,6 +7,7 @@ import { PageLayout } from '../components/layout/PageLayout';
 // Auth pages
 import { Login } from '../pages/auth/Login';
 import { Register } from '../pages/auth/Register';
+import { OtpVerification } from '../pages/auth/OtpVerification';
 
 // User pages
 import { Dashboard } from '../pages/user/Dashboard';
@@ -31,6 +32,7 @@ export default function AppRouter() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/verify-otp" element={<OtpVerification />} />
       
       <Route element={<PrivateRoute><PageLayout /></PrivateRoute>}>
         <Route path="/dashboard" element={<Dashboard />} />

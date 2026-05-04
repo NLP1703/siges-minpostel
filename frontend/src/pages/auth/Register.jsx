@@ -70,8 +70,13 @@ export function Register() {
         telephone: form.telephone,
         motDePasse: form.motDePasse
       });
-      setSuccess('Compte cree avec succes ! Redirection...');
-      setTimeout(() => navigate('/login'), 2000);
+      setSuccess('Compte créé ! Vérifiez votre email pour le code de confirmation.');
+      
+      // Stocker l'email pour la vérification OTP
+      localStorage.setItem('pendingVerificationEmail', form.email);
+      
+      // Rediriger vers la page de vérification OTP après 2 secondes
+      setTimeout(() => navigate('/verify-otp', { state: { email: form.email } }), 2000);
     } catch (err) {
       const msg = err.response?.data?.message || 'Erreur lors de l\'inscription';
       setGlobalError(msg);

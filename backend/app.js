@@ -51,6 +51,9 @@ app.get('/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
+// Serve static frontend assets (for favicon during dev)
+app.use(express.static('../frontend/public'));
+
 // API Routes
 app.use('/api/auth', limiter, authRoutes);
 app.use('/api/salles', salleRoutes);

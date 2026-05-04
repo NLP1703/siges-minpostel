@@ -1,10 +1,11 @@
 // models/Utilisateur.js
 const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
+const otpService = require('../services/otpService');
 
 class UtilisateurModel {
   /**
-   * Crée un nouvel utilisateur
+   * Crée un nouvel utilisateur (non confirmé par défaut)
    */
   async creer(utilisateurData) {
     const { nom, prenom, email, telephone, motDePasse } = utilisateurData;
@@ -13,9 +14,14 @@ class UtilisateurModel {
     const salt = await bcrypt.genSalt(12);
     const motDePasseHash = await bcrypt.hash(motDePasse, salt);
 
+    // Générer le code OTP
+    const codeOtp = otpService.generateCode();
+    const codeOtpHash = otpService.hashCode(codeOtp);
+    const codeOtpExpiry = new Date(Date.now() + otpService.CODE_EXPIRY);
+
     const query = `
-      INSERT INTO utilisateurs (nom, prenom, email, telephone, mot_de_passe)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT INTO utilisateurs (nom, prenom, email, telephone, mot_de_passe, otp_code, otp_expiry, confirme)
+      VALUES (?, ?, ?, ?, ?, ?, ?, FALSE)
     `;
 
     const connection = await pool.getConnection();
@@ -25,9 +31,19 @@ class UtilisateurModel {
         prenom,
         email,
         telephone || null,
-        motDePasseHash
+        motDePasseHash,
+        codeOtpHash,
+        codeOtpExpiry
       ]);
       
+      // Envoyer l'email OTP à tous les utilisateurs
+      try {
+        await otpService.sendOtpByEmail(email, codeOtp, nom, prenom);
+      } catch (emailError) {
+        console.error('Erreur envoi email OTP:', emailError);
+        // On continue quand même car l'utilisateur est créé
+      }
+
       return {
         id: result.insertId,
         nom,
@@ -36,6 +52,7 @@ class UtilisateurModel {
         telephone: telephone || null,
         role: 'user',
         actif: true,
+        confirme: false,
         created_at: new Date()
       };
     } finally {
@@ -47,7 +64,7 @@ class UtilisateurModel {
    * Récupère un utilisateur par email
    */
   async findByEmail(email) {
-    const query = `SELECT * FROM utilisateurs WHERE email = ? AND actif = TRUE LIMIT 1`;
+    const query = `SELECT id, nom, prenom, email, telephone, role, actif, confirme, mot_de_passe, created_at, updated_at FROM utilisateurs WHERE email = ? AND actif = TRUE LIMIT 1`;
     
     const connection = await pool.getConnection();
     try {
@@ -62,7 +79,7 @@ class UtilisateurModel {
    * Récupère un utilisateur par ID
    */
   async findById(id) {
-    const query = `SELECT id, nom, prenom, email, telephone, role, actif, created_at, updated_at FROM utilisateurs WHERE id = ?`;
+    const query = `SELECT id, nom, prenom, email, telephone, role, actif, confirme, created_at, updated_at FROM utilisateurs WHERE id = ?`;
     
     const connection = await pool.getConnection();
     try {
@@ -225,6 +242,110 @@ class UtilisateurModel {
     try {
       const [result] = await connection.execute(query, [id]);
       return result.affectedRows > 0;
+    } finally {
+      connection.release();
+    }
+  }
+
+  /**
+   * Vérifie le code OTP d'un utilisateur
+   */
+  async verifyOtp(email, code) {
+    const query = `
+      SELECT id, nom, prenom, email, otp_code, otp_expiry, confirme
+      FROM utilisateurs 
+      WHERE email = ? AND actif = TRUE
+      LIMIT 1
+    `;
+    
+    const connection = await pool.getConnection();
+    try {
+      const [rows] = await connection.execute(query, [email]);
+      
+      if (rows.length === 0) {
+        return { valid: false, message: 'Utilisateur non trouvé' };
+      }
+
+      const utilisateur = rows[0];
+
+      // Vérifier si déjà confirmé
+      if (utilisateur.confirme) {
+        return { valid: false, message: 'Compte déjà confirmé' };
+      }
+
+      // Vérifier si le code OTP a expiré
+      if (new Date(utilisateur.otp_expiry) < new Date()) {
+        return { valid: false, message: 'Code expiré', expired: true };
+      }
+
+      // Vérifier le code
+      const codeHash = otpService.hashCode(code);
+      if (codeHash !== utilisateur.otp_code) {
+        return { valid: false, message: 'Code incorrect' };
+      }
+
+      // Confirmer le compte
+      await connection.execute(
+        `UPDATE utilisateurs SET otp_code = NULL, otp_expiry = NULL, confirme = TRUE WHERE id = ?`,
+        [utilisateur.id]
+      );
+
+      return { 
+        valid: true, 
+        message: 'Compte confirmé avec succès',
+        user: {
+          id: utilisateur.id,
+          nom: utilisateur.nom,
+          prenom: utilisateur.prenom,
+          email: utilisateur.email
+        }
+      };
+    } finally {
+      connection.release();
+    }
+  }
+
+  /**
+   * Renvoyer un nouveau code OTP
+   */
+  async resendOtp(email) {
+    const query = `SELECT id, nom, prenom, email, confirme FROM utilisateurs WHERE email = ? AND actif = TRUE LIMIT 1`;
+    
+    const connection = await pool.getConnection();
+    try {
+      const [rows] = await connection.execute(query, [email]);
+      
+      if (rows.length === 0) {
+        throw new Error('Utilisateur non trouvé');
+      }
+
+      const utilisateur = rows[0];
+
+      // Vérifier si déjà confirmé
+      if (utilisateur.confirme) {
+        throw new Error('Compte déjà confirmé');
+      }
+
+      // Générer un nouveau code OTP
+      const codeOtp = otpService.generateCode();
+      const codeOtpHash = otpService.hashCode(codeOtp);
+      const codeOtpExpiry = new Date(Date.now() + otpService.CODE_EXPIRY);
+
+      // Mettre à jour le code OTP
+      await connection.execute(
+        `UPDATE utilisateurs SET otp_code = ?, otp_expiry = ? WHERE id = ?`,
+        [codeOtpHash, codeOtpExpiry, utilisateur.id]
+      );
+
+      // Envoyer le nouvel email OTP
+      try {
+        await otpService.sendOtpByEmail(email, codeOtp, utilisateur.nom, utilisateur.prenom);
+      } catch (emailError) {
+        console.error('Erreur envoi email OTP:', emailError);
+        // On continue quand même car le code est mis à jour en base de données
+      }
+
+      return { success: true, message: 'Nouveau code envoyé' };
     } finally {
       connection.release();
     }

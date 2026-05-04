@@ -63,4 +63,23 @@ router.put('/me/password',
   authController.updateMyPassword
 );
 
+// POST /api/auth/verify-otp - Vérifier le code OTP
+router.post('/verify-otp',
+  [
+    body('email').isEmail().normalizeEmail().withMessage('Email invalide'),
+    body('code').isLength({ min: 6, max: 6 }).withMessage('Le code doit contenir 6 chiffres')
+  ],
+  handleValidationErrors,
+  authController.verifyOtp
+);
+
+// POST /api/auth/resend-otp - Renvoyer le code OTP
+router.post('/resend-otp',
+  [
+    body('email').isEmail().normalizeEmail().withMessage('Email invalide')
+  ],
+  handleValidationErrors,
+  authController.resendOtp
+);
+
 module.exports = router;
