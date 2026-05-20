@@ -13,8 +13,22 @@
   flex: 1;
   padding: 1.5rem;
   overflow-y: auto;
-  background-color: #f8f9fa;
+  background: transparent;
+  /* Permet d’éviter le "chaining" du scroll global (sidebar fixed) */
+  overscroll-behavior: contain;
 }
+
+/* Premium panel container */
+.page-main > * {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.page-body {
+  position: relative;
+}
+
 
 @media (max-width: 768px) {
   .page-main {

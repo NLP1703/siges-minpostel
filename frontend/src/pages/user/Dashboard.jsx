@@ -31,29 +31,62 @@ export function Dashboard() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    let isMounted = true;
+
     const fetchData = async () => {
       try {
         const today = getTodayISO();
         const weekDates = getWeekDates();
-        
-        // Fetch today's reservations
-        const todayRes = await reservationsApi.getAll({ date: today, limit: 10 });
-        setTodayReservations(todayRes.data.data?.data || []);
-        
-        // Fetch all reservations for the current week
-        const weekRes = await reservationsApi.getAll({ 
-          date_debut: weekDates[0], 
+
+        // On récupère les réservations validées + en attente/refus selon l’affichage existant.
+        // La logique CalendrierSemaine ne considère que les statuts 'validee',
+        // mais la liste affichée ici peut afficher les autres si nécessaire.
+        const todayRes = await reservationsApi.getAll({ date: today, limit: 200 });
+
+        const weekRes = await reservationsApi.getAll({
+          // Récupérer toute la semaine afin que l'UI ne “perde” pas une réservation validée
+          date_debut: weekDates[0],
           date_fin: weekDates[4],
-          limit: 100
+          limit: 2000
         });
+
+
+
+        if (!isMounted) return;
+        setTodayReservations(todayRes.data.data?.data || []);
         setWeekReservations(weekRes.data.data?.data || []);
       } catch (err) {
         console.error(err);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
+
     fetchData();
+
+    const onUpdated = () => {
+      setLoading(true);
+      fetchData();
+    };
+
+    // Rafraîchissement automatique (polling léger) pour que le calendrier soit visible chez tous les utilisateurs,
+    // même si l'admin valide une réservation dans un autre navigateur.
+    // (On conserve l'écoute d'événement existante pour ne rien casser.)
+    window.addEventListener('reservation:updated', onUpdated);
+
+    const intervalId = window.setInterval(() => {
+      // Évite les refresh pendant qu'on n'a pas fini le chargement initial.
+      // fetchData gère déjà les erreurs.
+      if (isMounted) {
+        onUpdated();
+      }
+    }, 10000);
+
+    return () => {
+      isMounted = false;
+      window.removeEventListener('reservation:updated', onUpdated);
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   if (loading) return <Loader />;

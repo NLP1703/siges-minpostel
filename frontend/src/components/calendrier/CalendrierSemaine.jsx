@@ -32,10 +32,28 @@ export function CalendrierSemaine({
 
   const weekDates = getWeekDates();
 
+  // Convertit "HH:MM" en minutes depuis minuit
+  const heureToMinutes = (h) => {
+    const [hh, mm] = (h || '').toString().substring(0, 5).split(':').map(Number);
+    return (hh * 60) + (mm || 0);
+  };
+
   // Get status for a specific cell
+  // Règle métier appliquée :
+  // - uniquement les réservations VALIDÉES bloquent
+  // - marge tampon 30 minutes avant/après => "tampon"
   const getCreneauStatus = (jourIndex, heure) => {
     const date = weekDates[jourIndex].date;
-    const res = reservations.find(r => {
+    const heureCellMin = heureToMinutes(heure);
+    const marge = 30;
+
+    // Filtrer les réservations de la journée et validées
+    const resValidees = (reservations || []).filter(r => {
+      const rStatut = (r.statut || '').toString();
+      // Le calendrier affiche uniquement les réservations validées
+      if (rStatut !== 'validee') return false;
+
+
       // Normaliser la date (MySQL retourne parfois un objet Date)
       let resDate = r.date || r.date_reservation;
       if (resDate instanceof Date) {
@@ -43,15 +61,35 @@ export function CalendrierSemaine({
       } else if (typeof resDate === 'string' && resDate.includes('T')) {
         resDate = resDate.split('T')[0];
       }
-      // Normaliser les heures (tronquer les secondes si présentes)
+
+      return resDate === date;
+    });
+
+    // Déterminer si la cellule tombe dans une zone occupée ou tampon
+    for (const r of resValidees) {
       const debut = (r.heure_debut || '').toString().substring(0, 5);
       const fin = (r.heure_fin || '').toString().substring(0, 5);
-      return resDate === date && heure >= debut && heure < fin;
-    });
-    
-    if (res) {
-      return res.statut === 'validee' ? 'occupe' : 'tampon';
+      // Robustesse : ne traiter que les bonnes heures
+      if (!debut || !fin) continue;
+
+      if (!debut || !fin) continue;
+
+      const debutMin = heureToMinutes(debut);
+      const finMin = heureToMinutes(fin);
+
+      // Zone occupée : [début, fin)
+      if (heureCellMin >= debutMin && heureCellMin < finMin) {
+        return 'occupe';
+      }
+
+      // Zone tampon : [début - 30, fin + 30] hors zone occupée
+      const tamponDebut = debutMin - marge;
+      const tamponFin = finMin + marge;
+      if (heureCellMin >= tamponDebut && heureCellMin < tamponFin) {
+        return 'tampon';
+      }
     }
+
     return 'libre';
   };
 

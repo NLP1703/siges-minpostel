@@ -11,12 +11,11 @@ exports.getAll = async (req, res) => {
   try {
     const filters = {};
 
-    // Si utilisateur simple, retourner uniquement ses réservations
-    if (req.user.role === 'user') {
-      filters.utilisateurId = req.user.id;
-    }
+    // Visibilité : un utilisateur doit aussi voir les réservations des autres sur son calendrier.
+    // Donc on ne filtre plus sur utilisateur_id.
 
     // Appliquer les filtres optionnels
+
     if (req.query.statut) filters.statut = req.query.statut;
     if (req.query.date) filters.date = req.query.date;
     if (req.query.date_debut) filters.dateDebut = req.query.date_debut;
@@ -89,12 +88,20 @@ exports.create = async (req, res) => {
       equipements: equipements || []
     });
 
-    // Envoyer notification à l'admin
+    // Envoyer notification (fire-and-forget)
     const utilisateur = await UtilisateurModel.findById(req.user.id);
     const admins = await UtilisateurModel.findAllAdmins();
-    
-    for (const admin of admins) {
-      await notificationService.notifierNouvelleReservation(admin, reservation, utilisateur, salle);
+
+    try {
+      for (const admin of admins) {
+        // Ne pas bloquer la réponse HTTP
+        notificationService
+          .notifierNouvelleReservation(admin, reservation, utilisateur, salle)
+          .catch((e) => console.error('Notification admin (async) failed:', e));
+      }
+    } catch (e) {
+      // Ne pas bloquer la réponse HTTP
+      console.error('Notification admin setup failed:', e);
     }
 
     res.status(201).json({
@@ -213,10 +220,15 @@ exports.valider = async (req, res) => {
     const utilisateur = await UtilisateurModel.findById(reservation.utilisateur_id);
     const salle = await SalleModel.findById(reservation.salle_id);
     
-    await notificationService.notifierValidationReservation(utilisateur, reservationMaj, salle);
+    notificationService
+      .notifierValidationReservation(utilisateur, reservationMaj, salle)
+      .catch((e) => console.error('Email validation (fire-and-forget) failed:', e));
 
     // Envoyer SMS à l'utilisateur si numéro de téléphone disponible
-    await smsService.notifierReservationValidee(utilisateur, reservationMaj, salle);
+    smsService
+      .notifierReservationValidee(utilisateur, reservationMaj, salle)
+      .catch((e) => console.error('SMS validation (fire-and-forget) failed:', e));
+
 
     res.json({
       success: true,
@@ -253,10 +265,15 @@ exports.refuser = async (req, res) => {
     const utilisateur = await UtilisateurModel.findById(reservation.utilisateur_id);
     const salle = await SalleModel.findById(reservation.salle_id);
     
-    await notificationService.notifierRefusReservation(utilisateur, reservationMaj, salle, motif_refus);
+    notificationService
+      .notifierRefusReservation(utilisateur, reservationMaj, salle, motif_refus)
+      .catch((e) => console.error('Email refus (fire-and-forget) failed:', e));
 
     // Envoyer SMS à l'utilisateur si numéro de téléphone disponible
-    await smsService.notifierReservationRejetee(utilisateur, reservationMaj, salle, motif_refus);
+    smsService
+      .notifierReservationRejetee(utilisateur, reservationMaj, salle, motif_refus)
+      .catch((e) => console.error('SMS refus (fire-and-forget) failed:', e));
+
 
     res.json({
       success: true,

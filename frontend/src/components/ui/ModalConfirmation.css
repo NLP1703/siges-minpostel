@@ -10,13 +10,17 @@
 }
 
 .modal-container {
-  background: white;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-radius: 16px;
   width: 90%;
-  max-width: 480px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  max-width: 520px;
+  box-shadow: var(--shadow-soft);
   animation: modal-scale-in 0.2s ease;
 }
+
 
 .modal-header {
   padding: 1.25rem 1.5rem;
@@ -63,18 +67,22 @@
 }
 
 .modal-btn-cancel {
-  background-color: #f3f4f6;
+  background-color: rgba(243, 244, 246, 0.75);
   color: #4b5563;
+  border: 1px solid rgba(0,0,0,0.04);
 }
+
 
 .modal-btn-cancel:hover {
   background-color: #e5e7eb;
 }
 
 .modal-btn-confirm {
-  background-color: #007A5E;
+  background-color: var(--color-primary);
   color: white;
+  box-shadow: 0 10px 25px rgba(0, 122, 94, 0.35);
 }
+
 
 .modal-btn-confirm:hover {
   background-color: #00684f;

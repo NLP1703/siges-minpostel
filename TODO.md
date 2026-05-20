@@ -1,27 +1,8 @@
-# Plan de débogage et réparation erreur 500 /api/auth/resend-otp
-
-## ✅ Étape 1: Analyse fichiers complétée
-- ✅ init-db.sql lu (tables utilisateurs/salles/reservations + admin/salles test)
-- ✅ Scripts npm installés potentiellement
-
-## ✅ Étape 2: CD backend
-- ✅ Position backend/ 
-
-## ✅ Étape 3: Démarrer serveur
-- [ ] `npm run dev` en cours
-
-## ⏳ Étape 4: Setup DB
-- [ ] Exécuter `mysql -u root -p siges_minpostel < backend/scripts/init-db.sql`
-- [ ] seed-data.sql optionnel
-
-## ⏳ Étape 5: Config .env
-- [ ] Copier .env.example → .env
-- [ ] Ajouter SMTP
-
-## ⏳ Étape 6: Test
-- [ ] curl POST /api/auth/resend-otp
-- [ ] Frontend OTP
-
-**Statut: Backend/ - npm run dev échoue malgré deps installées et package.json OK. Test `npx nodemon server.js`. Si DB erreur, setup MySQL next. Cause possible: nodemon not found in PATH ou node_modules issue.**
-
+# TODO
+- [ ] Corriger la visibilité des réservations : les utilisateurs (role='user') doivent voir les réservations des autres sur le calendrier/les créneaux.
+- [ ] Fiabiliser le refresh front : s’assurer que la semaine et les statuts validés apparaissent immédiatement après création/validation (ou au pire avec un refresh robuste).
+- [ ] Vérifier les filtres date semaine (date_debut/date_fin) et les aligner avec le format MySQL (YYYY-MM-DD) + éviter les incohérences côté front.
+- [ ] Ajouter/ajuster tests manuels (scénarios) :
+  - Créer une réservation validée puis en créer une nouvelle => aucune date/slot déjà validé ne doit “disparaître”/changer.
+  - Un utilisateur doit voir les réservations des autres (statut validé) sur son calendrier.
 

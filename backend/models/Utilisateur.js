@@ -78,8 +78,11 @@ class UtilisateurModel {
   /**
    * Récupère un utilisateur par ID
    */
-  async findById(id) {
-    const query = `SELECT id, nom, prenom, email, telephone, role, actif, confirme, created_at, updated_at FROM utilisateurs WHERE id = ?`;
+  async findById(id, includePassword = false) {
+    const fields = includePassword
+      ? 'id, nom, prenom, email, telephone, role, actif, confirme, mot_de_passe, created_at, updated_at'
+      : 'id, nom, prenom, email, telephone, role, actif, confirme, created_at, updated_at';
+    const query = `SELECT ${fields} FROM utilisateurs WHERE id = ?`;
     
     const connection = await pool.getConnection();
     try {

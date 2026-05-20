@@ -55,14 +55,15 @@ class CreneauService {
    */
   async verifierDisponibilite(salleId, date, heureDebut, heureFin, excludeReservationId = null) {
     try {
-      // CORRECTION BUG : Ne bloquer que les réservations VALIDÉES
-      // 'en_attente' ne bloque pas les créneaux
+      // Règle métier: seules les réservations VALIDÉES bloquent les créneaux
+
       const query = `
         SELECT id, heure_debut, heure_fin, objet, utilisateur_id
         FROM reservations
         WHERE salle_id = ?
           AND date = ?
-          AND statut = 'validee'
+          AND statut IN ('validee')
+
         ORDER BY heure_debut ASC
       `;
 
@@ -120,16 +121,17 @@ class CreneauService {
    */
   async getCreneauxDisponibles(salleId, date) {
     try {
-      // CORRECTION BUG : Ne bloquer que les réservations VALIDÉES
-      // 'en_attente' et 'refusee' ne bloquent pas les créneaux
+      // Règle métier: seules les réservations VALIDÉES bloquent les créneaux
+
       const query = `
         SELECT heure_debut, heure_fin
         FROM reservations
         WHERE salle_id = ?
           AND date = ?
-          AND statut = 'validee'
+          AND statut IN ('validee')
         ORDER BY heure_debut ASC
       `;
+
 
       const connection = await pool.getConnection();
       const [reservations] = await connection.execute(query, [salleId, date]);

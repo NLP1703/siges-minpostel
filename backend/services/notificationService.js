@@ -16,6 +16,7 @@ class NotificationService {
     });
   }
 
+
   /**
    * HTML Template pour les emails
    */
@@ -74,7 +75,7 @@ class NotificationService {
       `;
 
       await this.transporter.sendMail({
-        from: process.env.SMTP_FROM,
+        from: process.env.SMTP_USER,
         to: admin.email,
         subject: `[SIGES] Nouvelle réservation : ${salle.nom} - ${reservation.date}`,
         html: this.getHtmlTemplate(contenu, '📋 Nouvelle Demande de Réservation')
@@ -85,6 +86,122 @@ class NotificationService {
       console.error('❌ Erreur envoi email nouvelle réservation:', error);
       // Ne pas lever l'erreur - l'email est accessoire
     }
+  }
+
+  /**
+   * Envoie un email à une cible
+   */
+  async envoyerEmail({ cibleEmail, titre, subject, contenu }) {
+    try {
+      if (!cibleEmail) return;
+
+      // Debug utile pour diagnostiquer le “envoyé en BD mais pas reçu”
+      // (auth, host/port, from, etc.)
+      // NOTE: on ne log pas SMTP_PASS
+      // eslint-disable-next-line no-console
+      console.log('[MAIL] envoyerEmail:', {
+        to: cibleEmail,
+        subject,
+        from: process.env.SMTP_USER,
+        host: process.env.SMTP_HOST,
+        port: process.env.SMTP_PORT,
+        secure: false
+      });
+
+      const info = await this.transporter.sendMail({
+        from: process.env.SMTP_USER,
+        to: cibleEmail,
+        subject,
+        html: this.getHtmlTemplate(contenu, titre)
+      });
+
+      // nodemailer fournit souvent un “messageId” et parfois une réponse serveur
+      // eslint-disable-next-line no-console
+      console.log('✅ Email envoyé à', cibleEmail, '-', subject, 'messageId=', info?.messageId);
+
+      return info;
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('❌ Erreur envoi email:', error);
+      // Ne pas bloquer le process
+      return null;
+    }
+  }
+
+
+
+  /**
+   * Envoie une notification de validation de réservation à l'utilisateur
+   */
+  async notifierUtilisateur({ utilisateur, admin, action, details = {} }) {
+
+    const { email, prenom, nom } = utilisateur || {};
+    if (!email) return;
+
+    // eslint-disable-next-line no-console
+    console.log('[MAIL] notifierUtilisateur:', {
+      to: email,
+      action,
+      admin: admin?.email,
+      detailsKeys: details ? Object.keys(details) : []
+    });
+
+    let titre = '🔔 Notification';
+    let subject = '';
+    let contenu = '';
+
+
+    if (action === 'suspension') {
+      titre = '⛔ Compte Suspendu';
+      subject = `[SIGES] Votre compte a été suspendu`;
+      contenu = `
+        <p>Votre compte a été suspendu par l'administration.</p>
+        <div class="info-box">
+          <strong>Nom :</strong> ${prenom || ''} ${nom || ''}<br/>
+          <strong>Email :</strong> ${email}<br/>
+        </div>
+      `;
+    } else if (action === 'suppression') {
+      titre = '🗑️ Compte Supprimé';
+      subject = `[SIGES] Votre compte a été supprimé`;
+      contenu = `
+        <p>Votre compte a été supprimé par l'administration.</p>
+        <div class="info-box">
+          <strong>Nom :</strong> ${prenom || ''} ${nom || ''}<br/>
+          <strong>Email :</strong> ${email}<br/>
+          <strong>Contact admin :</strong> ${admin?.email || ''}
+        </div>
+      `;
+    } else {
+      // modification
+      titre = '✏️ Compte Modifié';
+      subject = `[SIGES] Votre compte a été modifié`;
+
+      const changements = Object.keys(details.changements || {}).length
+        ? Object.entries(details.changements)
+            .map(([k, v]) => `<strong>${k} :</strong> ${v}
+            `)
+            .join('<br/>')
+        : '<p>Aucune information supplémentaire.</p>';
+
+      contenu = `
+        <p>Votre compte a été modifié par l'administration.</p>
+        <div class="info-box">
+          <strong>Nom :</strong> ${prenom || ''} ${nom || ''}<br/>
+          <strong>Email :</strong> ${email}<br/>
+          <strong>Changements :</strong><br/>
+          ${changements}
+        </div>
+      `;
+    }
+
+    await this.envoyerEmail({
+      cibleEmail: email,
+      titre,
+      subject,
+      contenu
+    });
+
   }
 
   /**
@@ -119,8 +236,61 @@ class NotificationService {
   }
 
   /**
-   * Envoie une notification de refus de réservation à l'utilisateur
+   * Envoie une notification de modification/suppression/suspension de salle
    */
+  async notifierSalle({ salle, admin, action, details = {} }) {
+    if (!salle) return;
+
+    const { nom } = salle;
+
+    let titre = '🔔 Notification';
+    let subject = '';
+    let contenu = '';
+
+    if (action === 'suppression') {
+      titre = '🗑️ Salle Supprimée';
+      subject = `[SIGES] Salle supprimée : ${nom}`;
+      contenu = `
+        <p>La salle <strong>${nom}</strong> a été supprimée par l'administration.</p>
+      `;
+    } else {
+      // modification
+      titre = '✏️ Salle Modifiée';
+      subject = `[SIGES] Salle modifiée : ${nom}`;
+
+      const changements = Object.keys(details.changements || {}).length
+        ? Object.entries(details.changements)
+            .map(([k, v]) => `<strong>${k} :</strong> ${v}`)
+            .join('<br/>')
+        : '<p>Aucune information supplémentaire.</p>';
+
+      contenu = `
+        <p>La salle <strong>${nom}</strong> a été modifiée par l'administration.</p>
+        <div class="info-box">
+          <strong>Changements :</strong><br/>
+          ${changements}
+        </div>
+      `;
+    }
+
+    // NB: ici on notifie le(s) email(s) du gestionnaire/propriétaire,
+    // mais comme la relation n'est pas dans le modèle actuel,
+    // on attend que le contrôleur fournisse la cible via `details.cibleEmails`.
+    const cibleEmails = details.cibleEmails;
+
+    if (!Array.isArray(cibleEmails) || cibleEmails.length === 0) return;
+
+    for (const cibleEmail of cibleEmails) {
+      await this.envoyerEmail({
+        cibleEmail,
+        titre,
+        subject,
+        contenu
+      });
+    }
+
+  }
+
   async notifierRefusReservation(utilisateur, reservation, salle, motifRefus) {
     try {
       const contenu = `

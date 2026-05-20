@@ -49,7 +49,7 @@ export function GestionSalles() {
   const fetchSalles = async () => {
     setLoading(true);
     try {
-      const res = await sallesApi.getAll();
+      const res = await sallesApi.getAll({ actif: true });
       setSalles(res.data.data || []);
     } catch (err) {
       setError('Erreur lors du chargement des salles');

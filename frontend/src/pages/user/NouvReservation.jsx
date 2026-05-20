@@ -159,15 +159,20 @@ export function NouvReservation() {
                 {heureDebut && heureFin && <span> {heureDebut} - {heureFin}</span>}
               </p>
               <div className="creneaux-grid">
-                {creneaux.map(c => (
-                  <CreneauCell
-                    key={c.heure}
-                    heure={c.heure}
-                    statut={c.statut}
-                    selected={c.heure === heureDebut || c.heure === heureFin}
-                    onClick={handleCreneauClick}
-                  />
-                ))}
+                {creneaux.map(c => {
+                  const isLocked = c.heure === heureDebut || c.heure === heureFin;
+                  // Forcer le statut côté UI pour rendre le créneau non sélectionnable
+                  const effectiveStatut = isLocked ? 'occupe' : c.statut;
+                  return (
+                    <CreneauCell
+                      key={c.heure}
+                      heure={c.heure}
+                      statut={effectiveStatut}
+                      selected={isLocked}
+                      onClick={handleCreneauClick}
+                    />
+                  );
+                })}
               </div>
             </>
           )}

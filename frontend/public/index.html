@@ -1,15 +1,1749 @@
 <!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SIGES-MINPOSTEL</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGES-MINPOSTEL - Réservation de salles MINPOSTEL Cameroun</title>
+  <meta name="description" content="Plateforme institutionnelle de réservation de salles de réunion pour le Ministère des Postes et Télécommunications du Cameroun. Gestion des salles MINPOSTEL, créneaux horaires, validation rapide." />
+  <meta name="keywords" content="réservation de salle Cameroun, gestion des salles MINPOSTEL, plateforme institutionnelle Cameroun, SIGES MINPOSTEL" />
+
+  <!-- Google Fonts - Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* Design System MINPOSTEL Cameroun */
+    :root {
+      /* Couleurs officielles Cameroun/MINPOSTEL */
+      --primary-green: #007A5E;
+      --accent-red: #CE1126;
+      --highlight-yellow: #FCD116;
+      --trust-blue: #004A99;
+      --dark-green: #005A45;
+      --white: #FFFFFF;
+      --gray-50: #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-600: #4B5563;
+      --gray-800: #1F2937;
+
+      /* Border radius */
+      --radius: 8px;
+      --radius-lg: 12px;
+
+      /* Shadows */
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+
+      /* Transitions */
+      --transition: all 250ms ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      color: var(--gray-800);
+      background: var(--white);
+    }
+
+    /* Flag strip décoratif */
+    .flag-strip {
+      display: flex;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary-green) 0%, var(--primary-green) 33%, var(--accent-red) 33%, var(--accent-red) 66%, var(--highlight-yellow) 66%, var(--highlight-yellow) 100%);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--primary-green);
+      color: var(--white);
+      padding: 1rem 2.5rem;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 1.125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(0, 122, 94, 0.3);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary-green);
+      border: 2px solid var(--primary-green);
+      padding: 1rem 2.5rem;
+      border-radius: var(--radius-lg);
+      font-size: 1.125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--primary-green);
+      color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid var(--white);
+      padding: 0.75rem 2rem;
+      border-radius: var(--radius-lg);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-outline:hover {
+      background: var(--white);
+      color: var(--primary-green);
+      transform: translateY(-2px);
+    }
+
+    /* Sections */
+    .section {
+      padding: 5rem 2rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--primary-green);
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 1.125rem;
+      color: var(--gray-600);
+      max-width: 600px;
+      margin: 0 auto 4rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: var(--trust-blue);
+      color: var(--white);
+      padding: 4rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+      opacity: 0.3;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-logo {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--highlight-yellow);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .hero .tagline {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 400;
+      margin-bottom: 2.5rem;
+      opacity: 0.95;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* How it works */
+    .how-it-works {
+      background: var(--gray-50);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .step-card {
+      padding: 2.5rem;
+      border-left: 5px solid var(--primary-green);
+      background: var(--white);
+      border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg);
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      text-align: center;
+      position: relative;
+    }
+
+    .step-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .step-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--highlight-yellow);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2rem;
+      color: var(--primary-green);
+      box-shadow: var(--shadow);
+    }
+
+    .step-number {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: var(--accent-red);
+      color: var(--white);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    /* Our Rooms */
+    .our-rooms {
+      background: var(--white);
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 4rem auto 0;
+    }
+
+    .room-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .room-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .room-image {
+      height: 200px;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    .room-content {
+      padding: 1.5rem;
+    }
+
+    .room-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-green);
+      margin-bottom: 0.5rem;
+    }
+
+    .room-stats {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .room-stats i {
+      color: var(--trust-blue);
+      margin-right: 0.25rem;
+    }
+
+    .equipment-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .equipment-tag {
+      background: var(--gray-100);
+      color: var(--gray-600);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Calendar Preview */
+    .calendar-preview {
+      background: var(--gray-50);
+    }
+
+    .calendar-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .calendar-legend {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+      background: var(--gray-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .day-column {
+      background: var(--white);
+      padding: 1rem 0.5rem;
+    }
+
+    .day-name {
+      font-weight: 600;
+      color: var(--primary-green);
+      margin-bottom: 1rem;
+      text-align: center;
+      font-size: 0.875rem;
+    }
+
+    .time-slot {
+      height: 40px;
+      margin-bottom: 2px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .available {
+      background: rgba(0, 122, 94, 0.1);
+      color: var(--primary-green);
+    }
+
+    .booked {
+      background: rgba(206, 17, 38, 0.1);
+      color: var(--accent-red);
+    }
+
+    .buffer {
+      background: rgba(252, 209, 22, 0.1);
+      color: #D97706;
+    }
+
+    /* Stats Preview */
+    .stats-preview {
+      background: var(--white);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--highlight-yellow);
+      transition: var(--transition);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .kpi-icon {
+      font-size: 3rem;
+      color: var(--primary-green);
+      margin-bottom: 1rem;
+    }
+
+    .kpi-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--trust-blue);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Why SIGES */
+    .why-siges {
+      background: var(--trust-blue);
+      color: var(--white);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 4rem auto 0;
+    }
+
+    .feature-card {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 2rem;
+      background: rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(10px);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      color: var(--highlight-yellow);
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Testimonials */
+    .testimonials {
+      background: var(--gray-50);
+    }
+
+    .testimonials-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow-x: auto;
+      padding: 2rem 0;
+    }
+
+    .testimonials-grid {
+      display: flex;
+      gap: 2rem;
+      min-width: max-content;
+    }
+
+    .testimonial-card {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      min-width: 350px;
+      border-left: 5px solid var(--primary-green);
+    }
+
+    .testimonial-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .testimonial-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-green);
+      font-size: 1.5rem;
+    }
+
+    .testimonial-info h4 {
+      font-weight: 600;
+      color: var(--primary-green);
+      margin-bottom: 0.25rem;
+    }
+
+    .testimonial-info p {
+      color: var(--gray-600);
+      font-size: 0.875rem;
+    }
+
+    .stars {
+      color: var(--highlight-yellow);
+      margin-bottom: 1rem;
+    }
+
+    /* Contact */
+    .contact {
+      background: var(--white);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .contact-item i {
+      font-size: 1.5rem;
+      color: var(--primary-green);
+      width: 50px;
+      margin-top: 0.25rem;
+    }
+
+    .contact-form {
+      background: var(--gray-50);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--primary-green);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-family: inherit;
+      transition: var(--transition);
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary-green);
+      box-shadow: 0 0 0 3px rgba(0, 122, 94, 0.1);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--dark-green);
+      color: var(--white);
+      padding: 3rem 2rem 1.5rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-section h3 {
+      color: var(--highlight-yellow);
+      margin-bottom: 1rem;
+      font-size: 1.125rem;
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-links a {
+      color: var(--white);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer-links a:hover {
+      color: var(--highlight-yellow);
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .social-links a {
+      color: var(--white);
+      font-size: 1.25rem;
+      transition: var(--transition);
+    }
+
+    .social-links a:hover {
+      color: var(--highlight-yellow);
+      transform: translateY(-2px);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .steps-grid, .rooms-grid, .kpi-grid, .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-container {
+        padding: 1rem;
+      }
+
+      .week-grid {
+        font-size: 0.75rem;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .testimonials-grid {
+        flex-direction: column;
+        min-width: auto;
+      }
+
+      .testimonial-card {
+        min-width: auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .section {
+        padding: 3rem 1rem;
+      }
+
+      .hero {
+        padding: 3rem 1rem;
+      }
+
+      .calendar-legend {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="flag-strip"></div>
+    <div class="hero-content">
+      <div class="hero-logo">
+        <i class="fas fa-building"></i>
+      </div>
+      <h1>SIGES-MINPOSTEL</h1>
+      <p class="tagline">Réservez votre salle en quelques clics</p>
+      <div class="hero-buttons">
+        <a href="#login" class="btn-primary">
+          <i class="fas fa-sign-in-alt"></i>
+          Se connecter
+        </a>
+        <a href="#reservation" class="btn-outline">
+          <i class="fas fa-calendar-plus"></i>
+          Faire une demande
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-it-works section">
+    <h2 class="section-title">Comment ça marche ?</h2>
+    <p class="section-subtitle">Réservez une salle de réunion MINPOSTEL en 3 étapes simples et sécurisées</p>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-icon">
+          <i class="fas fa-building"></i>
+        </div>
+        <h3>Choisissez une salle</h3>
+        <p>Parcourez notre catalogue de salles équipées selon vos besoins : vidéoconférence, climatisation, capacité d'accueil.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-icon">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+        <h3>Sélectionnez un créneau</h3>
+        <p>Consultez les disponibilités en temps réel et réservez le créneau horaire qui convient à votre réunion.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-icon">
+          <i class="fas fa-envelope-circle-check"></i>
+        </div>
+        <h3>Recevez la confirmation</h3>
+        <p>Obtenez une confirmation instantanée par email avec tous les détails de votre réservation validée.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Our Rooms -->
+  <section class="our-rooms section">
+    <div class="flag-strip"></div>
+    <h2 class="section-title">Nos salles de réunion</h2>
+    <p class="section-subtitle">Découvrez nos espaces modernes et équipés pour vos réunions institutionnelles</p>
+
+    <div class="rooms-grid">
+      <div class="room-card">
+        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&h=200&fit=crop&crop=center" alt="Salle de conférence moderne avec projecteur et table de réunion - Salle A001 MINPOSTEL Yaoundé" class="room-image">
+        <div class="room-content">
+          <h3 class="room-name">Salle A001 - Amphithéâtre</h3>
+          <div class="room-stats">
+            <span><i class="fas fa-users"></i> 50 places</span>
+            <span><i class="fas fa-map-marker-alt"></i> Yaoundé</span>
+          </div>
+          <div class="equipment-list">
+            <span class="equipment-tag"><i class="fas fa-video"></i> Visioconférence</span>
+            <span class="equipment-tag"><i class="fas fa-chalkboard"></i> Tableau blanc</span>
+            <span class="equipment-tag"><i class="fas fa-snowflake"></i> Climatisation</span>
+            <span class="equipment-tag"><i class="fas fa-microphone"></i> Microphones</span>
+          </div>
+          <button class="btn-secondary">
+            <i class="fas fa-calendar-alt"></i>
+            Voir les disponibilités
+          </button>
+        </div>
+      </div>
+
+      <div class="room-card">
+        <img src="https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=400&h=200&fit=crop&crop=center" alt="Salle de réunion executive avec équipements modernes - Salle B205 MINPOSTEL Yaoundé" class="room-image">
+        <div class="room-content">
+          <h3 class="room-name">Salle B205 - Executive</h3>
+          <div class="room-stats">
+            <span><i class="fas fa-users"></i> 12 places</span>
+            <span><i class="fas fa-map-marker-alt"></i> Yaoundé</span>
+          </div>
+          <div class="equipment-list">
+            <span class="equipment-tag"><i class="fas fa-video"></i> Visioconférence</span>
+            <span class="equipment-tag"><i class="fas fa-snowflake"></i> Climatisation</span>
+            <span class="equipment-tag"><i class="fas fa-wifi"></i> WiFi haute vitesse</span>
+          </div>
+          <button class="btn-secondary">
+            <i class="fas fa-calendar-alt"></i>
+            Voir les disponibilités
+          </button>
+        </div>
+      </div>
+
+      <div class="room-card">
+        <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=200&fit=crop&crop=center" alt="Salle de formation avec configuration flexible - Salle C103 MINPOSTEL Yaoundé" class="room-image">
+        <div class="room-content">
+          <h3 class="room-name">Salle C103 - Formation</h3>
+          <div class="room-stats">
+            <span><i class="fas fa-users"></i> 25 places</span>
+            <span><i class="fas fa-map-marker-alt"></i> Yaoundé</span>
+          </div>
+          <div class="equipment-list">
+            <span class="equipment-tag"><i class="fas fa-chalkboard"></i> Tableau blanc</span>
+            <span class="equipment-tag"><i class="fas fa-snowflake"></i> Climatisation</span>
+            <span class="equipment-tag"><i class="fas fa-plug"></i> Prises électriques</span>
+          </div>
+          <button class="btn-secondary">
+            <i class="fas fa-calendar-alt"></i>
+            Voir les disponibilités
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calendar Preview -->
+  <section class="calendar-preview section">
+    <h2 class="section-title">Calendrier des disponibilités</h2>
+    <p class="section-subtitle">Consultez les créneaux disponibles en temps réel pour planifier vos réunions</p>
+
+    <div class="calendar-container">
+      <div class="calendar-header">
+        <h3>Semaine du 4 au 10 mai 2026</h3>
+        <button class="btn-primary">
+          <i class="fas fa-calendar"></i>
+          Consulter le calendrier complet
+        </button>
+      </div>
+
+      <div class="calendar-legend">
+        <div class="legend-item">
+          <div class="legend-color available"></div>
+          <span>Disponible</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color booked"></div>
+          <span>Réservé</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color buffer"></div>
+          <span>Zone tampon (30 min)</span>
+        </div>
+      </div>
+
+      <div class="week-grid">
+        <div class="day-column">
+          <div class="day-name">Lun 5</div>
+          <div class="time-slot available">08:00</div>
+          <div class="time-slot booked">09:00</div>
+          <div class="time-slot buffer">10:00</div>
+          <div class="time-slot available">11:00</div>
+          <div class="time-slot available">14:00</div>
+          <div class="time-slot booked">15:00</div>
+        </div>
+        <div class="day-column">
+          <div class="day-name">Mar 6</div>
+          <div class="time-slot available">08:00</div>
+          <div class="time-slot available">09:00</div>
+          <div class="time-slot booked">10:00</div>
+          <div class="time-slot buffer">11:00</div>
+          <div class="time-slot available">14:00</div>
+          <div class="time-slot available">15:00</div>
+        </div>
+        <div class="day-column">
+          <div class="day-name">Mer 7</div>
+          <div class="time-slot booked">08:00</div>
+          <div class="time-slot buffer">09:00</div>
+          <div class="time-slot available">10:00</div>
+          <div class="time-slot available">11:00</div>
+          <div class="time-slot booked">14:00</div>
+          <div class="time-slot buffer">15:00</div>
+        </div>
+        <div class="day-column">
+          <div class="day-name">Jeu 8</div>
+          <div class="time-slot available">08:00</div>
+          <div class="time-slot available">09:00</div>
+          <div class="time-slot available">10:00</div>
+          <div class="time-slot booked">11:00</div>
+          <div class="time-slot buffer">14:00</div>
+          <div class="time-slot available">15:00</div>
+        </div>
+        <div class="day-column">
+          <div class="day-name">Ven 9</div>
+          <div class="time-slot booked">08:00</div>
+          <div class="time-slot buffer">09:00</div>
+          <div class="time-slot available">10:00</div>
+          <div class="time-slot available">11:00</div>
+          <div class="time-slot available">14:00</div>
+          <div class="time-slot booked">15:00</div>
+        </div>
+        <div class="day-column">
+          <div class="day-name">Sam 10</div>
+          <div class="time-slot available">08:00</div>
+          <div class="time-slot available">09:00</div>
+          <div class="time-slot available">10:00</div>
+          <div class="time-slot available">11:00</div>
+          <div class="time-slot available">14:00</div>
+          <div class="time-slot available">15:00</div>
+        </div>
+        <div class="day-column">
+          <div class="day-name">Dim 11</div>
+          <div class="time-slot available">08:00</div>
+          <div class="time-slot available">09:00</div>
+          <div class="time-slot available">10:00</div>
+          <div class="time-slot available">11:00</div>
+          <div class="time-slot available">14:00</div>
+          <div class="time-slot available">15:00</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Preview -->
+  <section class="stats-preview section">
+    <div class="flag-strip"></div>
+    <h2 class="section-title">SIGES en chiffres</h2>
+    <p class="section-subtitle">L'activité de notre plateforme de gestion des salles de réunion MINPOSTEL</p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon">
+          <i class="fas fa-door-open"></i>
+        </div>
+        <div class="kpi-number">12</div>
+        <h3>Salles disponibles</h3>
+        <p>Équipées et opérationnelles</p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">
+          <i class="fas fa-chart-bar"></i>
+        </div>
+        <div class="kpi-number">247</div>
+        <h3>Réservations ce mois</h3>
+        <p>Réunions organisées avec succès</p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">
+          <i class="fas fa-star"></i>
+        </div>
+        <div class="kpi-number">98%</div>
+        <h3>Taux de satisfaction</h3>
+        <p>Utilisateurs satisfaits</p>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="kpi-number">2h</div>
+        <h3>Temps de réponse moyen</h3>
+        <p>Validation des demandes</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why SIGES -->
+  <section class="why-siges section">
+    <h2 class="section-title">Pourquoi choisir SIGES ?</h2>
+    <p class="section-subtitle">La plateforme de référence pour la gestion des salles de réunion au MINPOSTEL</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-shield-halved"></i>
+        </div>
+        <div>
+          <h3>Zéro conflit d'horaire</h3>
+          <p>Système de réservation intelligent qui empêche les doubles réservations et optimise l'utilisation des salles.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <div>
+          <h3>Validation rapide</h3>
+          <p>Processus d'approbation automatisé avec notification instantanée par email et SMS aux utilisateurs.</p>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div>
+          <h3>Suivi en temps réel</h3>
+          <p>Tableau de bord complet avec historique des réservations, statistiques d'utilisation et rappels automatiques.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials section">
+    <h2 class="section-title">Témoignages</h2>
+    <p class="section-subtitle">Ce que disent nos utilisateurs du MINPOSTEL</p>
+
+    <div class="testimonials-container">
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-header">
+            <div class="testimonial-avatar">
+              <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="testimonial-info">
+              <h4>Marie-Claire Nkou</h4>
+              <p>Directrice des Ressources Humaines</p>
+            </div>
+          </div>
+          <div class="stars">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+          </div>
+          <p>"SIGES a révolutionné notre façon d'organiser les réunions. Plus de conflits d'horaire, tout est parfaitement synchronisé. Une plateforme indispensable pour notre quotidien professionnel."</p>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-header">
+            <div class="testimonial-avatar">
+              <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="testimonial-info">
+              <h4>Jean-Pierre Mbarga</h4>
+              <p>Chef de Projet TIC</p>
+            </div>
+          </div>
+          <div class="stars">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+          </div>
+          <p>"L'interface est intuitive et la validation des réservations se fait en quelques minutes. Le système de notifications par email est particulièrement efficace."</p>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-header">
+            <div class="testimonial-avatar">
+              <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="testimonial-info">
+              <h4>Sophie Ondoa</h4>
+              <p>Responsable Communication</p>
+            </div>
+          </div>
+          <div class="stars">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+          </div>
+          <p>"Depuis l'adoption de SIGES, nos réunions sont mieux organisées et nous gagnons un temps précieux. Le suivi en temps réel est un atout majeur."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="contact section">
+    <div class="flag-strip"></div>
+    <h2 class="section-title">Contact & Support</h2>
+    <p class="section-subtitle">Besoin d'aide ? Notre équipe est là pour vous accompagner</p>
+
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-item">
+          <i class="fas fa-phone"></i>
+          <div>
+            <h3>Téléphone</h3>
+            <p>+237 222 00 00 00</p>
+            <p>Lundi - Vendredi : 8h00 - 17h00</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <i class="fas fa-envelope"></i>
+          <div>
+            <h3>Email</h3>
+            <p>support.siges@minpostel.gov.cm</p>
+            <p>Réponse sous 24h ouvrées</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <i class="fas fa-location-dot"></i>
+          <div>
+            <h3>Adresse</h3>
+            <p>Ministère des Postes et Télécommunications</p>
+            <p>Yaoundé, Cameroun</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <h3>Envoyez-nous un message</h3>
+        <form>
+          <div class="form-group">
+            <label for="name">Nom complet</label>
+            <input type="text" id="name" name="name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            <i class="fas fa-paper-plane"></i>
+            Envoyer
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>
+          <i class="fas fa-building"></i>
+          SIGES-MINPOSTEL
+        </h3>
+        <p>Plateforme institutionnelle de gestion des salles de réunion du Ministère des Postes et Télécommunications du Cameroun.</p>
+      </div>
+
+      <div class="footer-section">
+        <h3>Liens rapides</h3>
+        <ul class="footer-links">
+          <li><a href="#login">Connexion</a></li>
+          <li><a href="#reservation">Faire une réservation</a></li>
+          <li><a href="#rooms">Nos salles</a></li>
+          <li><a href="#calendar">Calendrier</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Informations</h3>
+        <ul class="footer-links">
+          <li><a href="#reglement">Règlement d'utilisation</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#support">Support technique</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>Suivez-nous</h3>
+        <div class="social-links">
+          <a href="#" aria-label="Facebook MINPOSTEL">
+            <i class="fab fa-facebook"></i>
+          </a>
+          <a href="#" aria-label="Twitter MINPOSTEL">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="#" aria-label="LinkedIn MINPOSTEL">
+            <i class="fab fa-linkedin"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2024 Ministère des Postes et Télécommunications - SIGES. Tous droits réservés.</p>
+      <p>Plateforme développée pour optimiser la gestion des espaces de réunion institutionnels.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Simple form handling (would normally connect to backend)
+    document.querySelector('.contact-form form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('Merci pour votre message. Nous vous répondrons dans les plus brefs délais.');
+      this.reset();
+    });
+
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+  </script>
+</body>
 </html>
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      color: var(--gray-800);
+      background: var(--white);
+    }
+
+    /* Flag strip décoratif */
+    .flag-strip {
+      display: flex;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary-green) 0%, var(--primary-green) 33%, var(--accent-red) 33%, var(--accent-red) 66%, var(--highlight-yellow) 66%, var(--highlight-yellow) 100%);
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, var(--trust-blue) 0%, var(--primary-green) 100%);
+      color: var(--white);
+      padding: 4rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+      opacity: 0.3;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .hero .tagline {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 400;
+      margin-bottom: 2.5rem;
+      opacity: 0.95;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--white);
+      color: var(--primary-green);
+      padding: 1rem 2.5rem;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 1.125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-lg);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(0, 122, 94, 0.3);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--white);
+      border: 2px solid var(--white);
+      padding: 1rem 2.5rem;
+      border-radius: var(--radius-lg);
+      font-size: 1.125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--white);
+      color: var(--primary-green);
+      transform: translateY(-2px);
+    }
+
+    /* How it works */
+    .how-it-works {
+      padding: 5rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--primary-green);
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 1.125rem;
+      color: var(--gray-600);
+      max-width: 600px;
+      margin: 0 auto 4rem;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .step-card {
+      padding: 2.5rem;
+      border-left: 5px solid var(--primary-green);
+      background: var(--white);
+      border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg);
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .step-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .step-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--highlight-yellow);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 2rem;
+      color: var(--primary-green);
+      box-shadow: var(--shadow);
+    }
+
+    .step-number {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: var(--accent-red);
+      color: var(--white);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    /* Our Rooms */
+    .our-rooms {
+      padding: 5rem 2rem;
+      background: var(--gray-50);
+    }
+
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 4rem auto 0;
+    }
+
+    .room-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .room-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .room-image {
+      height: 200px;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    .room-content {
+      padding: 1.5rem;
+    }
+
+    .room-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-green);
+      margin-bottom: 0.5rem;
+    }
+
+    .room-stats {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .room-stats i {
+      color: var(--trust-blue);
+      margin-right: 0.25rem;
+    }
+
+    .equipment-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .equipment-tag {
+      background: var(--gray-100);
+      color: var(--gray-600);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Calendar Preview */
+    .calendar-preview {
+      padding: 5rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Stats Preview */
+    .stats-preview {
+      padding: 5rem 2rem;
+      background: var(--gray-50);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--highlight-yellow);
+      transition: var(--transition);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .kpi-icon {
+      font-size: 3rem;
+      color: var(--primary-green);
+      margin-bottom: 1rem;
+    }
+
+    .kpi-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--trust-blue);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Why SIGES */
+    .why-siges {
+      padding: 5rem 2rem;
+      background: var(--trust-blue);
+      color: var(--white);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 4rem auto 0;
+    }
+
+    .feature-card {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 2rem;
+      background: rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(10px);
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      color: var(--highlight-yellow);
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Testimonials */
+    .testimonials {
+      padding: 5rem 2rem;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .testimonial-card {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      position: relative;
+      border-left: 5px solid var(--primary-green);
+    }
+
+    .stars {
+      color: var(--highlight-yellow);
+      margin-bottom: 1rem;
+    }
+
+    /* Contact */
+    .contact {
+      padding: 5rem 2rem;
+      background: var(--gray-50);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .contact-info i {
+      font-size: 1.5rem;
+      color: var(--primary-green);
+      width: 50px;
+      margin-right: 1rem;
+    }
+
+    .contact-form {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--dark-green);
+      color: var(--white);
+      padding: 3rem 2rem 1.5rem;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-section h3 {
+      color: var(--highlight-yellow);
+      margin-bottom: 1rem;
+      font-size: 1.125rem;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .social-links a {
+      color: var(--white);
+      font-size: 1.25rem;
+      transition: var(--transition);
+    }
+
+    .social-links a:hover {
+      color: var(--highlight-yellow);
+      transform: translateY(-2px);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      text-align: center;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+      }
+
+      .steps-grid, .rooms-grid, .features-grid, .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Utilitaires */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .section-padding {
+      padding: 5rem 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
+

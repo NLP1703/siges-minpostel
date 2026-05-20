@@ -43,11 +43,16 @@ export function GestionReservations() {
     fetchData();
   }, [filters]);
 
+  const dispatchReservationUpdated = () => {
+    window.dispatchEvent(new Event('reservation:updated'));
+  };
+
   const handleValider = async (id) => {
     try {
       await reservationsApi.valider(id);
       setSuccess('Reservation validee');
       fetchData();
+      dispatchReservationUpdated();
     } catch (err) {
       setError('Erreur lors de la validation');
     }
@@ -64,6 +69,7 @@ export function GestionReservations() {
       setRefuseId(null);
       setMotifRefus('');
       fetchData();
+      dispatchReservationUpdated();
     } catch (err) {
       setError(err.response?.data?.message || 'Erreur lors du refus');
     }

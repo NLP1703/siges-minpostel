@@ -2,6 +2,8 @@
 const UtilisateurModel = require('../models/Utilisateur');
 const { ApiError, handleError } = require('../utils/errorHandler');
 const bcrypt = require('bcryptjs');
+const notificationService = require('../services/notificationService');
+
 
 exports.getAll = async (req, res) => {
   try {
@@ -68,6 +70,28 @@ exports.update = async (req, res) => {
 
     const utilisateurMaj = await UtilisateurModel.update(id, updateData);
 
+    // Notifications admin => utilisateur
+    try {
+      const action = actif !== undefined && actif === false ? 'suspension' : 'modification';
+
+      const changements = {};
+      for (const [k, v] of Object.entries(updateData)) {
+        if (v !== undefined) changements[k] = v;
+      }
+
+      notificationService
+        .notifierUtilisateur({
+          utilisateur: utilisateurMaj,
+          admin: { email: req.user?.email },
+          action,
+          details: { changements }
+        })
+        .catch((e) => console.error('Notification utilisateur (fire-and-forget) échouée:', e));
+    } catch (e) {
+      // email accessoire
+      console.error('Notification utilisateur (update) échouée:', e);
+    }
+
     res.json({
       success: true,
       message: 'Utilisateur mis à jour',
@@ -125,6 +149,20 @@ exports.delete = async (req, res) => {
     const result = await UtilisateurModel.delete(id);
     if (!result) {
       throw new ApiError('Utilisateur non trouvé', 404);
+    }
+
+    // Notifications admin => utilisateur (suppression)
+    try {
+      notificationService
+        .notifierUtilisateur({
+          utilisateur: utilisateur, // encore disponible
+          admin: { email: req.user?.email },
+          action: 'suppression',
+          details: {}
+        })
+        .catch((e) => console.error('Notification utilisateur (suppression fire-and-forget) échouée:', e));
+    } catch (e) {
+      console.error('Notification utilisateur (delete) échouée:', e);
     }
 
     res.json({

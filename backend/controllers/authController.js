@@ -1,5 +1,6 @@
 // controllers/authController.js
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 const UtilisateurModel = require('../models/Utilisateur');
 const { ApiError, handleError } = require('../utils/errorHandler');
 const jwtConfig = require('../config/jwt');
@@ -201,8 +202,8 @@ exports.updateMyPassword = async (req, res) => {
     const { motDePasseActuel, nouveauMotDePasse } = req.body;
     const userId = req.user.id;
 
-    // Récupérer l'utilisateur actuel
-    const utilisateur = await UtilisateurModel.findById(userId);
+    // Récupérer l'utilisateur actuel avec le hash du mot de passe
+    const utilisateur = await UtilisateurModel.findById(userId, true);
     if (!utilisateur) {
       throw new ApiError('Utilisateur non trouvé', 404);
     }
@@ -216,8 +217,9 @@ exports.updateMyPassword = async (req, res) => {
       throw new ApiError('Mot de passe actuel incorrect', 401);
     }
 
-    // Mettre à jour le mot de passe
-    await UtilisateurModel.updatePassword(userId, nouveauMotDePasse);
+    // Hacher et mettre à jour le nouveau mot de passe
+    const hashedPassword = await bcrypt.hash(nouveauMotDePasse, 12);
+    await UtilisateurModel.updatePassword(userId, hashedPassword);
 
     res.json({
       success: true,
