@@ -5,46 +5,102 @@
 }
 
 :root {
-  --color-primary: #007A5E;
-  --color-danger: #CE1126;
-  --color-gold: #FCD116;
+  /* ===== Palette Cameroun (drapeau) ===== */
+  --color-primary: #007A5E;        /* vert */
+  --color-primary-dark: #005c46;
+  --color-primary-darker: #00422f;
+  --color-primary-soft: #e6f4f0;
+  --color-primary-soft-2: #d0ebe3;
+  --color-danger: #CE1126;         /* rouge */
+  --color-danger-dark: #a50e1f;
+  --color-danger-soft: #fdeaec;
+  --color-gold: #FCD116;           /* jaune */
+  --color-gold-dark: #e0b800;
+  --color-gold-soft: #fff8db;
   --color-institutional-blue: #004A99;
   --color-white: #FFFFFF;
 
-  --color-available: #28A745;
+  /* Statuts */
+  --color-available: #1f9d57;
   --color-buffer: #FFA500;
   --color-occupied: #DC3545;
-  --color-pending: #FFC107;
-  --color-validated: #28A745;
+  --color-pending: #d99e00;
+  --color-validated: #1f9d57;
   --color-refused: #DC3545;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  /* Neutres */
+  --color-ink: #16241f;
+  --color-text: #243b34;
+  --color-text-muted: #5c6f69;
+  --color-border: #e3eae7;
+  --color-surface: #ffffff;
 
-  --shadow-soft: 0 4px 16px rgba(0,0,0,0.1), 0 8px 32px rgba(0,0,0,0.06);
-  --shadow-card: 0 2px 12px rgba(0,0,0,0.08);
-  --transition-fast: 250ms ease-out;
-  --transition-med: 400ms ease-out;
+  /* ===== Dégradés signature ===== */
+  --gradient-primary: linear-gradient(135deg, #008f6e 0%, #007A5E 55%, #005c46 100%);
+  --gradient-header: linear-gradient(120deg, #00603f 0%, #007A5E 100%);
+  --gradient-flag: linear-gradient(90deg, var(--color-primary) 0 33.33%, var(--color-danger) 33.33% 66.66%, var(--color-gold) 66.66% 100%);
+  --gradient-flag-soft: linear-gradient(90deg, #007A5E, #CE1126, #FCD116);
 
-  --glass-bg: rgba(255, 255, 255, 0.08);
-  --glass-border: rgba(255, 255, 255, 0.18);
-  --glass-blur: 12px;
+  /* ===== Rayons ===== */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* ===== Espacements ===== */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* ===== Ombres (teintées vert pour cohérence) ===== */
+  --shadow-xs: 0 1px 2px rgba(16, 40, 33, 0.06);
+  --shadow-card: 0 1px 3px rgba(16, 40, 33, 0.06), 0 6px 20px rgba(16, 40, 33, 0.06);
+  --shadow-soft: 0 4px 16px rgba(16, 40, 33, 0.08), 0 12px 40px rgba(16, 40, 33, 0.07);
+  --shadow-hover: 0 10px 28px rgba(0, 122, 94, 0.16), 0 4px 10px rgba(16, 40, 33, 0.08);
+  --shadow-primary: 0 8px 20px rgba(0, 122, 94, 0.30);
+
+  /* ===== Transitions ===== */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: 200ms var(--ease-out);
+  --transition-med: 380ms var(--ease-out);
+
+  /* ===== Glass ===== */
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-blur: 14px;
+
+  /* ===== Typographie ===== */
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-display: 'Poppins', 'Nunito', system-ui, sans-serif;
 }
 
 body {
-  font-family: 'Nunito', sans-serif;
-  background-color: #f8fafc;
-  color: #1f2937;
+  font-family: var(--font-body);
+  background-color: #f4f8f6;
+  color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
 
-  /* Premium background: gradient + subtle grain */
+  /* Fond premium : halos couleurs drapeau (discrets) + base claire */
   background-image:
-    radial-gradient(1200px 600px at 20% -10%, rgba(0, 122, 94, 0.18), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(0, 74, 153, 0.16), transparent 55%),
-    radial-gradient(800px 500px at 30% 120%, rgba(252, 209, 22, 0.12), transparent 55%),
-    linear-gradient(180deg, #f8fafc 0%, #f6f8ff 100%);
+    radial-gradient(1100px 560px at 15% -10%, rgba(0, 122, 94, 0.10), transparent 60%),
+    radial-gradient(820px 460px at 100% 0%, rgba(252, 209, 22, 0.08), transparent 55%),
+    radial-gradient(760px 480px at 35% 120%, rgba(206, 17, 38, 0.06), transparent 55%),
+    linear-gradient(180deg, #f6faf8 0%, #eef5f1 100%);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  letter-spacing: -0.01em;
 }
 
 body::before {
@@ -101,33 +157,152 @@ select:focus-visible {
 
 /* Premium panels helper (non-breaking) */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
 }
 
+/* ===== Liseré drapeau Cameroun (élément décoratif réutilisable) ===== */
+.flag-stripe {
+  height: 4px;
+  width: 100%;
+  background: var(--gradient-flag);
+  border-radius: var(--radius-pill);
+}
+
+.flag-accent-top {
+  position: relative;
+  overflow: hidden;
+}
+.flag-accent-top::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-flag);
+}
+
+/* ===== Carte standard ===== */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* ===== En-tête de page ===== */
+.page-header {
+  margin-bottom: var(--space-5);
+  animation: slideUp 420ms var(--ease-out) both;
+}
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.page-title::before {
+  content: '';
+  width: 6px;
+  height: 1.1em;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-flag-soft);
+  flex: none;
+}
+.page-subtitle {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-top: 0.35rem;
+}
+
+/* ===== Système de boutons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    background var(--transition-fast), filter var(--transition-fast);
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--gradient-primary);
+  color: #fff;
+  box-shadow: var(--shadow-primary);
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: 0 10px 26px rgba(0, 122, 94, 0.40);
+  transform: translateY(-2px);
+}
+.btn-gold {
+  background: var(--color-gold);
+  color: #3d3000;
+}
+.btn-gold:hover:not(:disabled) { background: var(--color-gold-dark); transform: translateY(-2px); }
+.btn-danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+.btn-danger:hover:not(:disabled) { background: var(--color-danger-dark); transform: translateY(-2px); }
+.btn-ghost {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--color-primary-soft-2); }
+.btn-outline {
+  background: #fff;
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.btn-outline:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
+
 /* ===== SalleCard ===== */
 
 .salle-card {
+  position: relative;
   background: white;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
 .salle-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--color-primary-soft-2);
 }
 
 .salle-card-selected {
-  border-color: #007A5E;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft), var(--shadow-hover);
 }
 
 .salle-card-image {
@@ -238,24 +413,45 @@ select:focus-visible {
 
 /* ===== StatCard ===== */
 .stat-card {
+  position: relative;
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 1.4rem;
   display: flex;
   align-items: center;
   gap: 1rem;
+  overflow: hidden;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--gradient-flag-soft);
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
 }
 
 .stat-card-icon {
-  font-size: 1.75rem;
-  width: 48px;
-  height: 48px;
+  font-size: 1.6rem;
+  width: 52px;
+  height: 52px;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f3f4f6;
-  border-radius: 10px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: var(--radius-sm);
 }
 
 .stat-card-info {
@@ -288,9 +484,52 @@ select:focus-visible {
   }
 }
 
-.page-fade-in {
-  animation: fadeIn 250ms ease forwards;
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.page-fade-in {
+  animation: slideUp 420ms var(--ease-out) forwards;
+}
+
+/* Apparition en cascade pour grilles de cartes */
+.stagger > * {
+  animation: slideUp 460ms var(--ease-out) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 40ms; }
+.stagger > *:nth-child(2) { animation-delay: 90ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 190ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 290ms; }
+.stagger > *:nth-child(7) { animation-delay: 340ms; }
+.stagger > *:nth-child(8) { animation-delay: 390ms; }
+
+/* Barre de défilement stylisée */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary-soft-2) transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--color-primary-soft-2);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--color-primary); background-clip: content-box; }
 
 /* Transition pour les routes */
 .page-transition-enter {

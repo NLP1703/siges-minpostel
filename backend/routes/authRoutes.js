@@ -7,6 +7,63 @@ const { handleValidationErrors } = require('../middlewares/validateMiddleware');
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * tags:
+ *   name: Authentification
+ *   description: Inscription, connexion et gestion du profil
+ *
+ * /api/auth/register:
+ *   post:
+ *     summary: Créer un compte utilisateur
+ *     tags: [Authentification]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [nom, prenom, email, motDePasse]
+ *             properties:
+ *               nom: { type: string, example: Ndongo }
+ *               prenom: { type: string, example: Pharel }
+ *               email: { type: string, example: user@minpostel.cm }
+ *               telephone: { type: string, example: "+237600000000" }
+ *               motDePasse: { type: string, example: Passw0rd! }
+ *     responses:
+ *       201: { description: Compte créé, confirmation requise }
+ *       409: { description: Email déjà utilisé }
+ *
+ * /api/auth/login:
+ *   post:
+ *     summary: Se connecter et obtenir un token JWT
+ *     tags: [Authentification]
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, motDePasse]
+ *             properties:
+ *               email: { type: string, example: admin@siges-minpostel.cm }
+ *               motDePasse: { type: string, example: AdminMinpostel123 }
+ *     responses:
+ *       200: { description: Connexion réussie (token + user) }
+ *       401: { description: Identifiants incorrects }
+ *       403: { description: Compte non confirmé ou suspendu }
+ *
+ * /api/auth/me:
+ *   get:
+ *     summary: Profil de l'utilisateur connecté
+ *     tags: [Authentification]
+ *     responses:
+ *       200: { description: Profil utilisateur }
+ *       401: { description: Non authentifié }
+ */
+
 // POST /api/auth/register
 router.post('/register',
   [

@@ -1,4 +1,11 @@
+// utils/constants.js
+// Constantes globales de l'application frontend.
+
+// URL de base de l'API (configurable via VITE_API_URL, voir .env.example).
 export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+// Clé de stockage du token JWT dans le localStorage.
+export const TOKEN_KEY = 'siges_token';
 
 export const STATUS_COLORS = {
   libre: '#28A745',

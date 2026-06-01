@@ -1,54 +1,51 @@
 // server.js
 require('dotenv').config();
 const app = require('./app');
+const logger = require('./config/logger');
 const notificationService = require('./services/notificationService');
 
 const PORT = process.env.PORT || 5000;
 
-// Test notification service configuration
-notificationService.testConnection().then(isValid => {
-  if (isValid) {
-    console.log('✅ Service de notifications configuré');
-  } else {
-    console.warn('⚠️  Service de notifications non opérationnel - vérifiez .env');
-  }
-});
+// Test de la configuration du service de notifications.
+notificationService
+  .testConnection()
+  .then((isValid) => {
+    if (isValid) {
+      logger.info('Service de notifications configuré');
+    } else {
+      logger.warn('Service de notifications non opérationnel - vérifiez .env');
+    }
+  })
+  .catch((err) => logger.warn(`Service de notifications indisponible: ${err.message}`));
 
 // Démarrer le serveur
 const server = app.listen(PORT, () => {
-  console.log(`\n🚀 Serveur SIGES-MINPOSTEL démarré sur le port ${PORT}`);
-  console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`\n📚 Documentation API:`);
-  console.log(`   POST   /api/auth/register        - Créer un compte`);
-  console.log(`   POST   /api/auth/login            - Se connecter`);
-  console.log(`   GET    /api/auth/me               - Profil utilisateur`);
-  console.log(`   GET    /api/salles                - Lister les salles`);
-  console.log(`   GET    /api/salles/:id            - Détail d'une salle`);
-  console.log(`   GET    /api/salles/:id/disponibilites - Créneaux disponibles`);
-  console.log(`   POST   /api/salles                - Créer une salle (admin)`);
-  console.log(`   PUT    /api/salles/:id            - Modifier une salle (admin)`);
-  console.log(`   DELETE /api/salles/:id            - Supprimer une salle (admin)`);
-  console.log(`   GET    /api/reservations          - Lister réservations`);
-  console.log(`   POST   /api/reservations          - Créer une réservation`);
-  console.log(`   PUT    /api/reservations/:id/valider  - Valider (admin)`);
-  console.log(`   PUT    /api/reservations/:id/refuser  - Refuser (admin)`);
-  console.log(`   DELETE /api/reservations/:id      - Annuler réservation`);
-  console.log(`   GET    /api/dashboard/stats       - Stats (admin)\n`);
+  logger.info(`Serveur SIGES-MINPOSTEL démarré sur le port ${PORT}`);
+  logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
+  logger.info(`Documentation API: http://localhost:${PORT}/api/docs`);
 });
 
 // Graceful shutdown
-process.on('SIGTERM', () => {
-  console.log('\n⏹️  Signal SIGTERM reçu, arrêt du serveur...');
+const shutdown = (signal) => {
+  logger.info(`Signal ${signal} reçu, arrêt du serveur...`);
   server.close(() => {
-    console.log('✅ Serveur arrêté proprement');
+    logger.info('Serveur arrêté proprement');
     process.exit(0);
   });
+  // Forcer la fermeture si le serveur ne se ferme pas à temps.
+  setTimeout(() => process.exit(1), 10000).unref();
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+// Filets de sécurité globaux.
+process.on('unhandledRejection', (reason) => {
+  logger.error(`Rejet de promesse non géré: ${reason}`);
+});
+process.on('uncaughtException', (err) => {
+  logger.error(`Exception non capturée: ${err.stack || err.message}`);
+  process.exit(1);
 });
 
-process.on('SIGINT', () => {
-  console.log('\n⏹️  Signal SIGINT reçu, arrêt du serveur...');
-  server.close(() => {
-    console.log('✅ Serveur arrêté proprement');
-    process.exit(0);
-  });
-});
+module.exports = server;

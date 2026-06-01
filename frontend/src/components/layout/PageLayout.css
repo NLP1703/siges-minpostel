@@ -18,11 +18,12 @@
   overscroll-behavior: contain;
 }
 
-/* Premium panel container */
+/* Premium panel container + transition d'entrée à chaque changement de route */
 .page-main > * {
   max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
+  animation: slideUp 420ms var(--ease-out) both;
 }
 
 .page-body {

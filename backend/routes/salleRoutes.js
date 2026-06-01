@@ -8,6 +8,52 @@ const { handleValidationErrors } = require('../middlewares/validateMiddleware');
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * tags:
+ *   name: Salles
+ *   description: Gestion des salles de réunion
+ *
+ * /api/salles:
+ *   get:
+ *     summary: Lister toutes les salles
+ *     tags: [Salles]
+ *     responses:
+ *       200:
+ *         description: Liste des salles
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items: { $ref: '#/components/schemas/Salle' }
+ *   post:
+ *     summary: Créer une salle (admin)
+ *     tags: [Salles]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/Salle' }
+ *     responses:
+ *       201: { description: Salle créée }
+ *       403: { description: Accès réservé aux administrateurs }
+ *
+ * /api/salles/{id}/disponibilites:
+ *   get:
+ *     summary: Créneaux disponibles d'une salle pour une date
+ *     tags: [Salles]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *       - in: query
+ *         name: date
+ *         schema: { type: string, format: date }
+ *     responses:
+ *       200: { description: Liste des créneaux avec leur statut }
+ */
+
 // GET /api/salles
 router.get('/', authMiddleware, salleController.getAll);
 

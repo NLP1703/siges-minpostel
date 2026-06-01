@@ -8,6 +8,50 @@ const { handleValidationErrors } = require('../middlewares/validateMiddleware');
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * tags:
+ *   name: Réservations
+ *   description: Gestion des réservations de salles
+ *
+ * /api/reservations:
+ *   get:
+ *     summary: Lister les réservations (les siennes, ou toutes si admin)
+ *     tags: [Réservations]
+ *     responses:
+ *       200:
+ *         description: Liste des réservations
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items: { $ref: '#/components/schemas/Reservation' }
+ *   post:
+ *     summary: Créer une réservation
+ *     tags: [Réservations]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/Reservation' }
+ *     responses:
+ *       201: { description: Réservation créée (en attente de validation) }
+ *       409: { description: Créneau indisponible }
+ *
+ * /api/reservations/{id}/valider:
+ *   put:
+ *     summary: Valider une réservation (admin)
+ *     tags: [Réservations]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200: { description: Réservation validée }
+ *       403: { description: Accès réservé aux administrateurs }
+ */
+
 // GET /api/reservations
 router.get('/', authMiddleware, reservationController.getAll);
 

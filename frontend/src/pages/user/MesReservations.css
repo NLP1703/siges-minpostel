@@ -1,82 +1,121 @@
 .mes-reservations-page {
-  padding: 1.5rem;
+  padding: 0.5rem 0;
 }
 
 .filters-bar {
   display: flex;
   gap: 1rem;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 1rem 1.25rem;
 }
 
 .filters-bar select,
 .filters-bar input {
-  padding: 0.5rem 0.75rem;
-  border: 1.5px solid #d1d5db;
-  border-radius: 8px;
-  font-family: 'Nunito', sans-serif;
+  padding: 0.6rem 0.85rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  background: #fbfdfc;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.filters-bar select:focus,
+.filters-bar input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
 }
 
 .reservations-table-wrapper {
   overflow-x: auto;
+  border-radius: var(--radius-md);
 }
 
 .reservations-table {
   width: 100%;
   border-collapse: collapse;
   background: white;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  box-shadow: var(--shadow-card);
 }
 
 .reservations-table th,
 .reservations-table td {
-  padding: 0.875rem 1rem;
+  padding: 0.95rem 1.1rem;
   text-align: left;
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-body);
 }
 
 .reservations-table th {
-  background: #f9fafb;
-  font-weight: 600;
-  font-size: 0.8125rem;
-  color: #6b7280;
+  background: var(--color-primary-soft);
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--color-primary-dark);
   text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .reservations-table td {
-  font-size: 0.875rem;
-  color: #374151;
-  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.reservations-table tbody tr {
+  transition: background var(--transition-fast);
+}
+.reservations-table tbody tr:hover {
+  background: #fafdfb;
+}
+.reservations-table tr:last-child td {
+  border-bottom: none;
 }
 
 .btn-edit,
 .btn-cancel {
-  padding: 0.375rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.85rem;
   border: none;
-  border-radius: 6px;
-  font-family: 'Nunito', sans-serif;
-  font-weight: 600;
-  font-size: 0.75rem;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.78rem;
   cursor: pointer;
   margin-right: 0.5rem;
+  transition: transform var(--transition-fast), background var(--transition-fast);
 }
+.btn-edit:hover,
+.btn-cancel:hover { transform: translateY(-1px); }
 
 .btn-edit {
-  background: #dbeafe;
-  color: #1e40af;
+  background: #e0ecf9;
+  color: var(--color-institutional-blue);
 }
+.btn-edit:hover { background: #d0e2f5; }
 
 .btn-cancel {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-dark);
 }
+.btn-cancel:hover { background: #fbd5d9; }
 
 .empty-message {
-  font-family: 'Nunito', sans-serif;
-  color: #6b7280;
+  font-family: var(--font-body);
+  color: var(--color-text-muted);
   text-align: center;
-  padding: 2rem;
+  padding: 3rem 2rem;
+  background: white;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .pagination {
@@ -88,12 +127,19 @@
 }
 
 .pagination button {
-  padding: 0.5rem 1rem;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: white;
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-body);
+  font-weight: 600;
   cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.pagination button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .pagination button:disabled {

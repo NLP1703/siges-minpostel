@@ -1,102 +1,170 @@
 .gestion-salles-page {
-  padding: 1.5rem;
+  padding: 0.5rem 0;
 }
 
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
 
 .table-wrapper {
   overflow-x: auto;
+  border-radius: var(--radius-md);
 }
 
 .data-table {
   width: 100%;
   border-collapse: collapse;
   background: white;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  box-shadow: var(--shadow-card);
 }
 
 .data-table th,
 .data-table td {
-  padding: 0.875rem 1rem;
+  padding: 0.95rem 1.1rem;
   text-align: left;
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-body);
 }
 
 .data-table th {
-  background: #f9fafb;
-  font-weight: 600;
-  font-size: 0.8125rem;
-  color: #6b7280;
+  background: var(--color-primary-soft);
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--color-primary-dark);
   text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .data-table td {
-  font-size: 0.875rem;
-  color: #374151;
-  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.data-table tbody tr {
+  transition: background var(--transition-fast);
+}
+.data-table tbody tr:hover {
+  background: #fafdfb;
+}
+.data-table tr:last-child td {
+  border-bottom: none;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: 0.3rem;
 }
 
 .tag {
-  font-size: 0.6875rem;
-  padding: 0.2rem 0.4rem;
-  background: #e0f2fe;
-  color: #004A99;
-  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  border-radius: var(--radius-pill);
 }
 
 .status-badge {
-  padding: 0.25rem 0.625rem;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .status-active {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
 }
 
 .status-inactive {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-dark);
 }
 
+/* ===== Modale ===== */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(16, 40, 33, 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease;
 }
 
 .modal {
+  position: relative;
   background: white;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 2rem;
-  width: 90%;
+  width: 100%;
   max-width: 480px;
   max-height: 90vh;
   overflow-y: auto;
+  box-shadow: 0 24px 70px rgba(16, 40, 33, 0.30);
+  animation: scaleIn 0.26s var(--ease-spring);
+}
+
+.modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-flag);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .modal h3 {
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--color-ink);
   margin-bottom: 1.25rem;
+}
+
+.modal label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+.modal input,
+.modal textarea,
+.modal select {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  background: #fbfdfc;
+  margin-top: 0.3rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.modal input:focus,
+.modal textarea:focus,
+.modal select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
 }
 
 .checkbox-group {
@@ -109,9 +177,14 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: 'Nunito', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.875rem;
   cursor: pointer;
+}
+.checkbox-label input {
+  width: auto;
+  margin-top: 0;
+  accent-color: var(--color-primary);
 }
 
 .modal-actions {
