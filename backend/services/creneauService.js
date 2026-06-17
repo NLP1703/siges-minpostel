@@ -8,6 +8,11 @@ const pool = require('../config/db');
 
 class CreneauService {
   /**
+   * Durée maximale d'une réservation (en minutes). 4 heures.
+   */
+  static DUREE_MAX_MINUTES = 240;
+
+  /**
    * Génère tous les créneaux disponibles pour une journée
    * Créneaux : 08:00 à 17:00 (tranches de 1 heure)
    * @returns {string[]} Array de créneaux au format "HH:MM"
@@ -55,14 +60,16 @@ class CreneauService {
    */
   async verifierDisponibilite(salleId, date, heureDebut, heureFin, excludeReservationId = null) {
     try {
-      // Règle métier: seules les réservations VALIDÉES bloquent les créneaux
+      // Règle métier: une réservation EN ATTENTE ou VALIDÉE bloque le créneau.
+      // Dès qu'une réservation est créée (en_attente), le créneau n'est plus disponible
+      // pour éviter les doubles réservations. Les réservations refusées ne bloquent pas.
 
       const query = `
         SELECT id, heure_debut, heure_fin, objet, utilisateur_id
         FROM reservations
         WHERE salle_id = ?
           AND date = ?
-          AND statut IN ('validee')
+          AND statut IN ('en_attente', 'validee')
 
         ORDER BY heure_debut ASC
       `;
@@ -121,14 +128,14 @@ class CreneauService {
    */
   async getCreneauxDisponibles(salleId, date) {
     try {
-      // Règle métier: seules les réservations VALIDÉES bloquent les créneaux
+      // Règle métier: une réservation EN ATTENTE ou VALIDÉE occupe le créneau.
 
       const query = `
         SELECT heure_debut, heure_fin
         FROM reservations
         WHERE salle_id = ?
           AND date = ?
-          AND statut IN ('validee')
+          AND statut IN ('en_attente', 'validee')
         ORDER BY heure_debut ASC
       `;
 
@@ -225,6 +232,20 @@ class CreneauService {
     const heureFinMin = this.heureToMinutes(heureFin);
     if (heureFinMin > this.heureToMinutes('18:00')) {
       return { valid: false, error: 'L\'heure de fin ne peut pas dépasser 18:00' };
+    }
+
+    // Vérifier que heure_fin tombe sur une heure pleine (minutes = 00)
+    if (heureFinMin % 60 !== 0) {
+      return { valid: false, error: 'L\'heure de fin doit tomber sur une heure pleine (ex. 10:00)' };
+    }
+
+    // Vérifier la durée maximale autorisée
+    const dureeMin = heureFinMin - this.heureToMinutes(heureDeb);
+    if (dureeMin > CreneauService.DUREE_MAX_MINUTES) {
+      return {
+        valid: false,
+        error: `La durée de réservation ne peut pas dépasser ${CreneauService.DUREE_MAX_MINUTES / 60} heures`
+      };
     }
 
     // Vérifier le nombre de participants

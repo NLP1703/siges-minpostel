@@ -1,5 +1,6 @@
 // services/notificationService.js
 const nodemailer = require('nodemailer');
+const { formatDateFr, formatHeure, maintenantCameroun } = require('../utils/dateUtils');
 
 class NotificationService {
   constructor() {
@@ -61,13 +62,17 @@ class NotificationService {
    */
   async notifierNouvelleReservation(admin, reservation, utilisateur, salle) {
     try {
+      const dateFr = formatDateFr(reservation.date);
+      const heureDebut = formatHeure(reservation.heure_debut);
+      const heureFin = formatHeure(reservation.heure_fin);
+
       const contenu = `
         <p>Une nouvelle demande de réservation a été soumise :</p>
         <div class="info-box">
           <strong>De :</strong> ${utilisateur.prenom} ${utilisateur.nom} (${utilisateur.email})<br/>
           <strong>Salle :</strong> ${salle.nom}<br/>
-          <strong>Date :</strong> ${reservation.date}<br/>
-          <strong>Horaires :</strong> ${reservation.heure_debut} - ${reservation.heure_fin}<br/>
+          <strong>Date :</strong> ${dateFr}<br/>
+          <strong>Horaires :</strong> ${heureDebut} - ${heureFin} (heure du Cameroun)<br/>
           <strong>Objet :</strong> ${reservation.objet}<br/>
           <strong>Participants :</strong> ${reservation.nb_participants}
         </div>
@@ -77,7 +82,7 @@ class NotificationService {
       await this.transporter.sendMail({
         from: process.env.SMTP_USER,
         to: admin.email,
-        subject: `[SIGES] Nouvelle réservation : ${salle.nom} - ${reservation.date}`,
+        subject: `[SIGES] Nouvelle réservation : ${salle.nom} - ${dateFr}`,
         html: this.getHtmlTemplate(contenu, '📋 Nouvelle Demande de Réservation')
       });
 
@@ -209,23 +214,29 @@ class NotificationService {
    */
   async notifierValidationReservation(utilisateur, reservation, salle) {
     try {
+      const dateFr = formatDateFr(reservation.date);
+      const heureDebut = formatHeure(reservation.heure_debut);
+      const heureFin = formatHeure(reservation.heure_fin);
+      const validationLe = maintenantCameroun();
+
       const contenu = `
         <p>Félicitations ! Votre réservation a été approuvée.</p>
         <div class="info-box">
           <strong>Salle :</strong> ${salle.nom}<br/>
-          <strong>Date :</strong> ${reservation.date}<br/>
-          <strong>Horaires :</strong> ${reservation.heure_debut} - ${reservation.heure_fin}<br/>
+          <strong>Date :</strong> ${dateFr}<br/>
+          <strong>Horaires :</strong> ${heureDebut} - ${heureFin} (heure du Cameroun)<br/>
           <strong>Objet :</strong> ${reservation.objet}<br/>
           <strong>Participants :</strong> ${reservation.nb_participants}
         </div>
         <p><strong>Statut :</strong> ✅ VALIDÉE</p>
+        <p><strong>Validée le :</strong> ${validationLe} (heure du Cameroun)</p>
         <p>Présentez-vous 10 minutes avant l'horaire prévu.</p>
       `;
 
       await this.transporter.sendMail({
-        from: process.env.SMTP_FROM,
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
         to: utilisateur.email,
-        subject: `[SIGES] Réservation validée : ${salle.nom} - ${reservation.date}`,
+        subject: `[SIGES] Réservation validée : ${salle.nom} - ${dateFr}`,
         html: this.getHtmlTemplate(contenu, '✅ Réservation Approuvée')
       });
 
@@ -293,12 +304,16 @@ class NotificationService {
 
   async notifierRefusReservation(utilisateur, reservation, salle, motifRefus) {
     try {
+      const dateFr = formatDateFr(reservation.date);
+      const heureDebut = formatHeure(reservation.heure_debut);
+      const heureFin = formatHeure(reservation.heure_fin);
+
       const contenu = `
         <p>Nous regrettons de vous informer que votre réservation a été refusée.</p>
         <div class="info-box">
           <strong>Salle :</strong> ${salle.nom}<br/>
-          <strong>Date :</strong> ${reservation.date}<br/>
-          <strong>Horaires :</strong> ${reservation.heure_debut} - ${reservation.heure_fin}
+          <strong>Date :</strong> ${dateFr}<br/>
+          <strong>Horaires :</strong> ${heureDebut} - ${heureFin} (heure du Cameroun)
         </div>
         <p><strong>Motif du refus :</strong></p>
         <div class="info-box" style="border-left-color: #e74c3c;">
@@ -308,15 +323,86 @@ class NotificationService {
       `;
 
       await this.transporter.sendMail({
-        from: process.env.SMTP_FROM,
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
         to: utilisateur.email,
-        subject: `[SIGES] Réservation refusée : ${salle.nom} - ${reservation.date}`,
+        subject: `[SIGES] Réservation refusée : ${salle.nom} - ${dateFr}`,
         html: this.getHtmlTemplate(contenu, '❌ Réservation Refusée')
       });
 
       console.log('✅ Email de refus envoyé à', utilisateur.email);
     } catch (error) {
       console.error('❌ Erreur envoi email refus:', error);
+    }
+  }
+
+  /**
+   * Envoie une notification d'annulation de réservation par l'administration
+   */
+  async notifierAnnulationReservation(utilisateur, reservation, salle, motifAnnulation) {
+    try {
+      const dateFr = formatDateFr(reservation.date);
+      const heureDebut = formatHeure(reservation.heure_debut);
+      const heureFin = formatHeure(reservation.heure_fin);
+
+      const contenu = `
+        <p>Nous vous informons que votre réservation a été annulée par l'administration.</p>
+        <div class="info-box">
+          <strong>Salle :</strong> ${salle.nom}<br/>
+          <strong>Date :</strong> ${dateFr}<br/>
+          <strong>Horaires :</strong> ${heureDebut} - ${heureFin} (heure du Cameroun)
+        </div>
+        <p><strong>Motif de l'annulation :</strong></p>
+        <div class="info-box" style="border-left-color: #e74c3c;">
+          ${motifAnnulation}
+        </div>
+        <p>Pour toute question, veuillez contacter l'équipe d'administration.</p>
+      `;
+
+      await this.transporter.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: utilisateur.email,
+        subject: `[SIGES] Réservation annulée : ${salle.nom} - ${dateFr}`,
+        html: this.getHtmlTemplate(contenu, '⛔ Réservation Annulée')
+      });
+
+      console.log('✅ Email d\'annulation envoyé à', utilisateur.email);
+    } catch (error) {
+      console.error('❌ Erreur envoi email annulation:', error);
+    }
+  }
+
+  /**
+   * Envoie un rappel de réservation (24 h avant la réunion)
+   */
+  async notifierRappelReservation(utilisateur, reservation, salle) {
+    try {
+      if (!utilisateur.email) return;
+
+      const dateFr = formatDateFr(reservation.date);
+      const heureDebut = formatHeure(reservation.heure_debut);
+      const heureFin = formatHeure(reservation.heure_fin);
+
+      const contenu = `
+        <p>Petit rappel : vous avez une réunion prévue demain.</p>
+        <div class="info-box">
+          <strong>Salle :</strong> ${salle.nom}<br/>
+          <strong>Date :</strong> ${dateFr}<br/>
+          <strong>Horaires :</strong> ${heureDebut} - ${heureFin} (heure du Cameroun)<br/>
+          <strong>Objet :</strong> ${reservation.objet}
+        </div>
+        <p>Présentez-vous 10 minutes avant l'horaire prévu.</p>
+      `;
+
+      await this.transporter.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to: utilisateur.email,
+        subject: `[SIGES] Rappel : réunion demain - ${salle.nom}`,
+        html: this.getHtmlTemplate(contenu, '⏰ Rappel de Réservation')
+      });
+
+      console.log('✅ Email de rappel envoyé à', utilisateur.email);
+    } catch (error) {
+      console.error('❌ Erreur envoi email rappel:', error);
     }
   }
 

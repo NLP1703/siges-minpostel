@@ -17,6 +17,7 @@ export function StatutBadge({ statut }) {
     >
       {statut === 'validee' && <span className="statut-icon">✓</span>}
       {statut === 'refusee' && <span className="statut-icon">✕</span>}
+      {statut === 'annulee' && <span className="statut-icon">⛔</span>}
       {label}
     </span>
   );

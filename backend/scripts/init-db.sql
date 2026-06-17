@@ -59,8 +59,10 @@ CREATE TABLE reservations (
   objet VARCHAR(300) NOT NULL,
   nb_participants INT NOT NULL,
   equipements JSON,
-  statut ENUM('en_attente', 'validee', 'refusee') DEFAULT 'en_attente',
+  statut ENUM('en_attente', 'validee', 'refusee', 'annulee') DEFAULT 'en_attente',
   motif_refus TEXT,
+  motif_annulation TEXT,
+  recurrence_id CHAR(36),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE,
@@ -68,7 +70,23 @@ CREATE TABLE reservations (
   INDEX idx_salle_date (salle_id, date),
   INDEX idx_user (utilisateur_id),
   INDEX idx_statut (statut),
-  INDEX idx_date (date)
+  INDEX idx_date (date),
+  INDEX idx_recurrence (recurrence_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table audit_log : journalise les actions sensibles (validation, refus, annulation, etc.)
+CREATE TABLE audit_log (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  utilisateur_id INT,                 -- auteur de l'action (NULL si l'utilisateur est supprime)
+  action VARCHAR(50) NOT NULL,        -- creation, modification, validation, refus, annulation, suppression
+  entite VARCHAR(50) NOT NULL,        -- type d'entite concernee (ex. 'reservation')
+  entite_id INT,                      -- identifiant de l'entite concernee
+  details JSON,                       -- contexte additionnel (motif, changements, etc.)
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL,
+  INDEX idx_entite (entite, entite_id),
+  INDEX idx_auteur (utilisateur_id),
+  INDEX idx_action (action)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Inserer un administrateur par defaut (passwd: AdminMinpostel123)

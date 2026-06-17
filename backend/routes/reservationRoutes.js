@@ -69,6 +69,22 @@ router.post('/', authMiddleware,
   reservationController.create
 );
 
+// POST /api/reservations/recurrentes (user) — crée une série de réservations
+router.post('/recurrentes', authMiddleware,
+  [
+    body('salle_id').isInt({ min: 1 }).withMessage('salle_id invalide'),
+    body('date').matches(/^\d{4}-\d{2}-\d{2}$/).withMessage('Format date invalide (YYYY-MM-DD)'),
+    body('heure_debut').matches(/^\d{2}:\d{2}$/).withMessage('Format heure_debut invalide (HH:MM)'),
+    body('heure_fin').matches(/^\d{2}:\d{2}$/).withMessage('Format heure_fin invalide (HH:MM)'),
+    body('objet').trim().isLength({ min: 3 }).withMessage('L\'objet doit contenir au minimum 3 caractères'),
+    body('nb_participants').isInt({ min: 1 }).withMessage('nb_participants doit être au minimum 1'),
+    body('recurrence.type').isIn(['quotidienne', 'hebdomadaire', 'mensuelle']).withMessage('Type de récurrence invalide'),
+    body('recurrence.occurrences').isInt({ min: 1, max: 52 }).withMessage('occurrences doit être compris entre 1 et 52')
+  ],
+  handleValidationErrors,
+  reservationController.creerRecurrentes
+);
+
 // PUT /api/reservations/:id/valider (admin)
 router.put('/:id/valider', authMiddleware, checkRole('admin'), reservationController.valider);
 
@@ -79,6 +95,21 @@ router.put('/:id/refuser', authMiddleware, checkRole('admin'),
   ],
   handleValidationErrors,
   reservationController.refuser
+);
+
+// GET /api/reservations/export/:format (admin) — export Excel/PDF des réservations
+router.get('/export/:format', authMiddleware, checkRole('admin'), reservationController.exporter);
+
+// GET /api/reservations/:id/audit (admin) — journal d'audit d'une réservation
+router.get('/:id/audit', authMiddleware, checkRole('admin'), reservationController.getAudit);
+
+// PUT /api/reservations/:id/annuler (admin) — annule une réservation en_attente ou validee
+router.put('/:id/annuler', authMiddleware, checkRole('admin'),
+  [
+    body('motif_annulation').trim().isLength({ min: 10 }).withMessage('Le motif doit contenir au minimum 10 caractères')
+  ],
+  handleValidationErrors,
+  reservationController.annulerParAdmin
 );
 
 // PUT /api/reservations/:id (user propriétaire, en_attente uniquement)

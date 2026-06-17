@@ -13,13 +13,15 @@ export const STATUS_COLORS = {
   tampon: '#FFA500',
   en_attente: '#FFC107',
   validee: '#28A745',
-  refusee: '#DC3545'
+  refusee: '#DC3545',
+  annulee: '#6B7280'
 };
 
 export const STATUS_LABELS = {
   en_attente: 'En attente',
   validee: 'Validée',
   refusee: 'Refusée',
+  annulee: 'Annulée',
   libre: 'Libre',
   occupe: 'Occupé',
   tampon: 'Tampon'

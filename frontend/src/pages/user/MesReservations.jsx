@@ -5,14 +5,22 @@ import { StatutBadge } from '../../components/ui/StatutBadge';
 import { ModalConfirmation } from '../../components/ui/ModalConfirmation';
 import { Loader } from '../../components/ui/Loader';
 import { AlertMessage } from '../../components/ui/AlertMessage';
-import { formatDisplayDate } from '../../utils/formatDate';
+import { formatDisplayDate, getTodayISO, toISODate } from '../../utils/formatDate';
 import './MesReservations.css';
+
+// Retourne la date d'hier au format YYYY-MM-DD (limite des "anciennes" reservations)
+const getHierISO = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return toISODate(d);
+};
 
 export function MesReservations() {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ statut: '', date: '' });
+  const [vue, setVue] = useState('actuelles'); // 'actuelles' | 'anciennes'
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [cancelId, setCancelId] = useState(null);
@@ -25,7 +33,16 @@ export function MesReservations() {
     try {
       const params = { page, limit: 10 };
       if (filters.statut) params.statut = filters.statut;
-      if (filters.date) params.date = filters.date;
+      if (filters.date) {
+        // Filtre par date exacte : prioritaire sur la vue actuelle/ancienne
+        params.date = filters.date;
+      } else if (vue === 'anciennes') {
+        // Anciennes reservations : dates passees (semaines passees)
+        params.date_fin = getHierISO();
+      } else {
+        // Reservations actuelles et a venir : a partir d'aujourd'hui
+        params.date_debut = getTodayISO();
+      }
       const res = await reservationsApi.getAll(params);
       setReservations(res.data.data?.data || []);
       setTotalPages(res.data.data?.totalPages || 1);
@@ -38,7 +55,26 @@ export function MesReservations() {
 
   useEffect(() => {
     fetchReservations();
-  }, [page, filters]);
+  }, [page, filters, vue]);
+
+  // Rafraîchir quand l'utilisateur revient sur l'onglet.
+  useEffect(() => {
+    const onFocus = () => fetchReservations();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [page, filters, vue]);
+
+  // Fermer la modale d'édition avec la touche Echap.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setEditReservation(null);
+        setCancelId(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const handleCancel = async () => {
     if (!cancelId) return;
@@ -75,6 +111,21 @@ export function MesReservations() {
       <h1 className="page-title">Mes reservations</h1>
 
       {error && <AlertMessage type="error" message={error} />}
+
+      <div className="vue-tabs">
+        <button
+          className={`vue-tab ${vue === 'actuelles' ? 'vue-tab-active' : ''}`}
+          onClick={() => { setVue('actuelles'); setPage(1); }}
+        >
+          Réservations actuelles
+        </button>
+        <button
+          className={`vue-tab ${vue === 'anciennes' ? 'vue-tab-active' : ''}`}
+          onClick={() => { setVue('anciennes'); setPage(1); }}
+        >
+          Anciennes réservations
+        </button>
+      </div>
 
       <div className="filters-bar">
         <select value={filters.statut} onChange={e => { setFilters({ ...filters, statut: e.target.value }); setPage(1); }}>
@@ -154,12 +205,13 @@ export function MesReservations() {
 
       {editReservation && (
         <div className="modal-overlay" onClick={() => setEditReservation(null)}>
-          <div className="modal" onClick={e => e.stopPropagation()}>
-            <h3>Modifier la réservation</h3>
+          <div className="modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="edit-reservation-title">
+            <h3 id="edit-reservation-title">Modifier la réservation</h3>
             <form onSubmit={handleEditSubmit}>
               <div className="form-field">
-                <label>Objet de la réunion</label>
+                <label htmlFor="edit-objet">Objet de la réunion</label>
                 <textarea
+                  id="edit-objet"
                   value={editForm.objet}
                   onChange={e => setEditForm({ ...editForm, objet: e.target.value })}
                   rows={3}
@@ -167,8 +219,9 @@ export function MesReservations() {
                 />
               </div>
               <div className="form-field">
-                <label>Nombre de participants</label>
+                <label htmlFor="edit-participants">Nombre de participants</label>
                 <input
+                  id="edit-participants"
                   type="number"
                   min={1}
                   value={editForm.nb_participants}

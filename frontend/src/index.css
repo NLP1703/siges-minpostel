@@ -339,8 +339,8 @@ select:focus-visible {
 .salle-equipement-tag {
   font-family: 'Nunito', sans-serif;
   font-size: 0.75rem;
-  background: #e0f2f1;
-  color: #007A5E;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
 }
@@ -351,7 +351,7 @@ select:focus-visible {
   right: 0.5rem;
   width: 28px;
   height: 28px;
-  background: #007A5E;
+  background: var(--color-primary);
   color: white;
   border-radius: 50%;
   display: flex;
@@ -395,6 +395,13 @@ select:focus-visible {
   opacity: 0.7;
 }
 
+.creneau-attente {
+  background: #d6e4ff;
+  color: #1d39c4;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
 .creneau-tampon {
   background: #fff3cd;
   color: #856404;
@@ -403,12 +410,26 @@ select:focus-visible {
 }
 
 .creneau-selected {
-  border-color: #007A5E;
-  box-shadow: 0 0 0 3px rgba(0,122,94,0.2);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+/* Créneaux compris dans la plage début → fin sélectionnée */
+.creneau-plage {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  border-color: var(--color-primary-soft-2);
 }
 
 .creneau-heure {
   display: block;
+}
+
+/* Note d'information sur la marge tampon */
+.creneaux-tampon-note {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.75rem;
 }
 
 /* ===== StatCard ===== */
@@ -568,14 +589,14 @@ select:focus-visible {
 
 /* ===== Stepper animations ===== */
 .stepper-step.completed .stepper-circle {
-  background: #007A5E;
+  background: var(--color-primary);
   color: white;
 }
 
 .stepper-step.active .stepper-circle {
-  background: #007A5E;
+  background: var(--color-primary);
   color: white;
-  box-shadow: 0 0 0 4px rgba(0,122,94,0.2);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
 }
 
 .stepper-connector {
@@ -588,7 +609,7 @@ select:focus-visible {
 }
 
 .stepper-connector.completed {
-  background: #007A5E;
+  background: var(--color-primary);
 }
 
 /* ===== Floating Action Button ===== */
@@ -599,7 +620,7 @@ select:focus-visible {
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #007A5E;
+  background: var(--color-primary);
   color: white;
   border: none;
   font-size: 1.5rem;

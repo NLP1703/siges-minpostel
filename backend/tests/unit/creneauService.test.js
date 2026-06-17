@@ -90,5 +90,40 @@ describe('CreneauService — logique métier des créneaux', () => {
       });
       expect(res.valid).toBe(false);
     });
+
+    it('refuse si heure de fin ne tombe pas sur une heure pleine', () => {
+      const res = creneauService.validerParametresReservation({
+        date: futureDate,
+        heureDeb: '08:00',
+        heureFin: '10:30',
+        nbParticipants: 5,
+        capaciteSalle: 10,
+      });
+      expect(res.valid).toBe(false);
+      expect(res.error).toMatch(/heure pleine/i);
+    });
+
+    it('refuse si la durée dépasse la durée maximale autorisée', () => {
+      const res = creneauService.validerParametresReservation({
+        date: futureDate,
+        heureDeb: '08:00',
+        heureFin: '13:00', // 5h > 4h
+        nbParticipants: 5,
+        capaciteSalle: 10,
+      });
+      expect(res.valid).toBe(false);
+      expect(res.error).toMatch(/durée/i);
+    });
+
+    it('accepte une réservation à la durée maximale exacte (4h)', () => {
+      const res = creneauService.validerParametresReservation({
+        date: futureDate,
+        heureDeb: '08:00',
+        heureFin: '12:00',
+        nbParticipants: 5,
+        capaciteSalle: 10,
+      });
+      expect(res.valid).toBe(true);
+    });
   });
 });

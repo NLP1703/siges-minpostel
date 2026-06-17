@@ -4,6 +4,8 @@
  * Utilise l'API Orange SMS API ou MTN MoMo API
  */
 
+const { formatDateFr, formatHeure } = require('../utils/dateUtils');
+
 class SmsService {
   constructor() {
     // Configuration pour Orange Cameroun
@@ -183,8 +185,8 @@ class SmsService {
       return;
     }
 
-    const message = `SIGES-MINPOSTEL: Votre reservation pour la salle "${salle.nom}" 
-le ${reservation.date} de ${reservation.heure_debut} a ${reservation.heure_fin} 
+    const message = `SIGES-MINPOSTEL: Votre reservation pour la salle "${salle.nom}"
+le ${formatDateFr(reservation.date)} de ${formatHeure(reservation.heure_debut)} a ${formatHeure(reservation.heure_fin)} (heure du Cameroun)
 a ete APPROUVEE. Objet: ${reservation.objet}`;
 
     try {
@@ -209,12 +211,59 @@ a ete APPROUVEE. Objet: ${reservation.objet}`;
       return;
     }
 
-    const message = `SIGES-MINPOSTEL: Votre reservation pour la salle "${salle.nom}" 
-le ${reservation.date} a ete REJETEE. Motif: ${motif}`;
+    const message = `SIGES-MINPOSTEL: Votre reservation pour la salle "${salle.nom}"
+le ${formatDateFr(reservation.date)} a ete REJETEE. Motif: ${motif}`;
 
     try {
       await this.sendSms(utilisateur.telephone, message);
       console.log('✅ Notification SMS de rejet envoyée à', utilisateur.telephone);
+    } catch (error) {
+      console.error('❌ Échec notification SMS:', error);
+    }
+  }
+
+  /**
+   * Envoie une notification de réservation annulée par l'administration
+   * @param {object} utilisateur - Objet utilisateur avec telephone
+   * @param {object} reservation - Objet réservation
+   * @param {object} salle - Objet salle
+   * @param {string} motif - Motif de l'annulation
+   */
+  async notifierReservationAnnulee(utilisateur, reservation, salle, motif) {
+    if (!utilisateur.telephone) {
+      console.log('ℹ️ Pas de numéro de téléphone pour', utilisateur.email);
+      return;
+    }
+
+    const message = `SIGES-MINPOSTEL: Votre reservation pour la salle "${salle.nom}"
+le ${formatDateFr(reservation.date)} a ete ANNULEE par l'administration. Motif: ${motif}`;
+
+    try {
+      await this.sendSms(utilisateur.telephone, message);
+      console.log('✅ Notification SMS d\'annulation envoyée à', utilisateur.telephone);
+    } catch (error) {
+      console.error('❌ Échec notification SMS:', error);
+    }
+  }
+
+  /**
+   * Envoie un rappel de réservation par SMS (24 h avant la réunion)
+   * @param {object} utilisateur - Objet utilisateur avec telephone
+   * @param {object} reservation - Objet réservation
+   * @param {object} salle - Objet salle
+   */
+  async notifierRappelReservation(utilisateur, reservation, salle) {
+    if (!utilisateur.telephone) {
+      console.log('ℹ️ Pas de numéro de téléphone pour', utilisateur.email);
+      return;
+    }
+
+    const message = `SIGES-MINPOSTEL: RAPPEL - reunion demain le ${formatDateFr(reservation.date)}
+salle "${salle.nom}" de ${formatHeure(reservation.heure_debut)} a ${formatHeure(reservation.heure_fin)}. Objet: ${reservation.objet}`;
+
+    try {
+      await this.sendSms(utilisateur.telephone, message);
+      console.log('✅ Notification SMS de rappel envoyée à', utilisateur.telephone);
     } catch (error) {
       console.error('❌ Échec notification SMS:', error);
     }

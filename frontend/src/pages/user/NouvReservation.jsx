@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { sallesApi } from '../../api/sallesApi';
 import { reservationsApi } from '../../api/reservationsApi';
@@ -31,6 +31,10 @@ export function NouvReservation() {
   const [objet, setObjet] = useState('');
   const [nbParticipants, setNbParticipants] = useState(1);
   const [equipements, setEquipements] = useState([]);
+  const [recurrent, setRecurrent] = useState(false);
+  const [recurrenceType, setRecurrenceType] = useState('hebdomadaire');
+  const [occurrences, setOccurrences] = useState(4);
+  const [recurrenceInfo, setRecurrenceInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [fetchingSalles, setFetchingSalles] = useState(true);
   const [error, setError] = useState('');
@@ -44,19 +48,32 @@ export function NouvReservation() {
     }).catch(() => setFetchingSalles(false));
   }, []);
 
-  useEffect(() => {
-    if (selectedSalle && selectedDate) {
-      setLoading(true);
-      sallesApi.getDisponibilites(selectedSalle.id, selectedDate)
-        .then(res => {
-          setCreneaux(res.data.data?.creneaux || []);
+  const chargerCreneaux = useCallback((reinitialiser = true) => {
+    if (!selectedSalle || !selectedDate) return;
+    setLoading(true);
+    sallesApi.getDisponibilites(selectedSalle.id, selectedDate)
+      .then(res => {
+        setCreneaux(res.data.data?.creneaux || []);
+        if (reinitialiser) {
           setHeureDebut(null);
           setHeureFin(null);
-        })
-        .catch(() => setError('Erreur lors du chargement des creneaux'))
-        .finally(() => setLoading(false));
-    }
+        }
+      })
+      .catch(() => setError('Erreur lors du chargement des creneaux'))
+      .finally(() => setLoading(false));
   }, [selectedSalle, selectedDate]);
+
+  useEffect(() => {
+    chargerCreneaux(true);
+  }, [chargerCreneaux]);
+
+  // Rafraîchir les créneaux quand l'utilisateur revient sur l'onglet
+  // (quelqu'un a pu réserver entre-temps). On préserve la sélection en cours.
+  useEffect(() => {
+    const onFocus = () => chargerCreneaux(false);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [chargerCreneaux]);
 
   const handleCreneauClick = (heure) => {
     if (!heureDebut) {
@@ -77,7 +94,7 @@ export function NouvReservation() {
   const handleSubmit = async () => {
     setError('');
     try {
-      await reservationsApi.create({
+      const payload = {
         salle_id: selectedSalle.id,
         date: selectedDate,
         heure_debut: heureDebut,
@@ -85,7 +102,17 @@ export function NouvReservation() {
         objet,
         nb_participants: parseInt(nbParticipants),
         equipements: equipements
-      });
+      };
+
+      if (recurrent) {
+        const res = await reservationsApi.createRecurrentes({
+          ...payload,
+          recurrence: { type: recurrenceType, occurrences: parseInt(occurrences) }
+        });
+        setRecurrenceInfo(res.data);
+      } else {
+        await reservationsApi.create(payload);
+      }
       setShowConfirm(true);
     } catch (err) {
       const status = err.response?.status;
@@ -143,8 +170,9 @@ export function NouvReservation() {
         <div className="step-content fade-in">
           <h2>Choisissez la date et le creneau pour {selectedSalle?.nom}</h2>
           <div className="date-picker">
-            <label>Date :</label>
+            <label htmlFor="reservation-date">Date :</label>
             <input
+              id="reservation-date"
               type="date"
               value={selectedDate}
               min={getTodayISO()}
@@ -156,19 +184,22 @@ export function NouvReservation() {
               <p className="creneaux-hint">
                 Selectionnez l heure de debut, puis l heure de fin.
                 {heureDebut && !heureFin && <span> Debut : {heureDebut}</span>}
-                {heureDebut && heureFin && <span> {heureDebut} - {heureFin}</span>}
+                {heureDebut && heureFin && <span> Plage : {heureDebut} - {heureFin}</span>}
               </p>
-              <div className="creneaux-grid">
+              <p className="creneaux-tampon-note">
+                ⓘ Une marge de 30 min est appliquee avant et apres chaque reservation.
+              </p>
+              <div className="creneaux-grid" role="group" aria-label="Selection du creneau horaire">
                 {creneaux.map(c => {
-                  const isLocked = c.heure === heureDebut || c.heure === heureFin;
-                  // Forcer le statut côté UI pour rendre le créneau non sélectionnable
-                  const effectiveStatut = isLocked ? 'occupe' : c.statut;
+                  const isEndpoint = c.heure === heureDebut || c.heure === heureFin;
+                  const inRange = heureDebut && heureFin && c.heure > heureDebut && c.heure < heureFin;
                   return (
                     <CreneauCell
                       key={c.heure}
                       heure={c.heure}
-                      statut={effectiveStatut}
-                      selected={isLocked}
+                      statut={c.statut}
+                      selected={isEndpoint}
+                      enPlage={inRange}
                       onClick={handleCreneauClick}
                     />
                   );
@@ -184,8 +215,9 @@ export function NouvReservation() {
           <h2>Details de la reservation</h2>
           <div className="reservation-form">
             <div className="form-field">
-              <label>Objet de la reunion</label>
+              <label htmlFor="reservation-objet">Objet de la reunion</label>
               <textarea
+                id="reservation-objet"
                 value={objet}
                 onChange={e => setObjet(e.target.value)}
                 rows={3}
@@ -193,8 +225,9 @@ export function NouvReservation() {
               />
             </div>
             <div className="form-field">
-              <label>Nombre de participants (max {selectedSalle?.capacite})</label>
+              <label htmlFor="reservation-participants">Nombre de participants (max {selectedSalle?.capacite})</label>
               <input
+                id="reservation-participants"
                 type="number"
                 min={1}
                 max={selectedSalle?.capacite}
@@ -222,6 +255,39 @@ export function NouvReservation() {
                   </label>
                 ))}
               </div>
+            </div>
+            <div className="form-field">
+              <label className="equipement-checkbox">
+                <input
+                  type="checkbox"
+                  checked={recurrent}
+                  onChange={(e) => setRecurrent(e.target.checked)}
+                />
+                <span>Reservation recurrente (reunion repetee)</span>
+              </label>
+              {recurrent && (
+                <div className="recurrence-options">
+                  <div className="recurrence-field">
+                    <label htmlFor="recurrence-type">Frequence</label>
+                    <select id="recurrence-type" value={recurrenceType} onChange={(e) => setRecurrenceType(e.target.value)}>
+                      <option value="quotidienne">Tous les jours</option>
+                      <option value="hebdomadaire">Toutes les semaines</option>
+                      <option value="mensuelle">Tous les mois</option>
+                    </select>
+                  </div>
+                  <div className="recurrence-field">
+                    <label htmlFor="recurrence-occurrences">Nombre d occurrences (max 52)</label>
+                    <input
+                      id="recurrence-occurrences"
+                      type="number"
+                      min={1}
+                      max={52}
+                      value={occurrences}
+                      onChange={(e) => setOccurrences(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
             <div className="reservation-recap">
               <h3>Recapitulatif</h3>
@@ -259,7 +325,14 @@ export function NouvReservation() {
         <ModalConfirmation
           isOpen={true}
           title="Reservation confirmee"
-          message={`Votre reservation pour ${selectedSalle?.nom} le ${selectedDate} de ${heureDebut} a ${heureFin} a ete creee avec succes.`}
+          message={
+            recurrenceInfo
+              ? `${recurrenceInfo.creees?.length || 0} reservation(s) creee(s) pour ${selectedSalle?.nom}.` +
+                (recurrenceInfo.conflits?.length
+                  ? ` ${recurrenceInfo.conflits.length} date(s) ignoree(s) pour cause de conflit.`
+                  : '')
+              : `Votre reservation pour ${selectedSalle?.nom} le ${selectedDate} de ${heureDebut} a ${heureFin} a ete creee avec succes.`
+          }
           onConfirm={() => navigate('/mes-reservations')}
           confirmLabel="Voir mes reservations"
           singleButton

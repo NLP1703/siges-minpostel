@@ -262,3 +262,35 @@
 .fade-in {
   animation: slideUp 0.4s var(--ease-out);
 }
+
+/* ===== Options de recurrence ===== */
+.recurrence-options {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  background: #f5f8fc;
+  border: 1px solid #d8e2f0;
+  border-radius: 8px;
+}
+
+.recurrence-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.recurrence-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.recurrence-field select,
+.recurrence-field input {
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid #cdd7e5;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}

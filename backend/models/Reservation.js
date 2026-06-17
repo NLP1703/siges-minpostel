@@ -14,13 +14,14 @@ class ReservationModel {
       heureFin,
       objet,
       nbParticipants,
-      equipements
+      equipements,
+      recurrenceId = null
     } = reservationData;
 
     const query = `
-      INSERT INTO reservations 
-        (utilisateur_id, salle_id, date, heure_debut, heure_fin, objet, nb_participants, equipements, statut)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'en_attente')
+      INSERT INTO reservations
+        (utilisateur_id, salle_id, date, heure_debut, heure_fin, objet, nb_participants, equipements, statut, recurrence_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'en_attente', ?)
     `;
 
     const connection = await pool.getConnection();
@@ -33,7 +34,8 @@ class ReservationModel {
         heureFin,
         objet,
         nbParticipants,
-        JSON.stringify(equipements || [])
+        JSON.stringify(equipements || []),
+        recurrenceId
       ]);
 
       return {
@@ -47,6 +49,7 @@ class ReservationModel {
         nb_participants: nbParticipants,
         equipements: equipements || [],
         statut: 'en_attente',
+        recurrence_id: recurrenceId,
         created_at: new Date()
       };
     } finally {
@@ -197,6 +200,94 @@ class ReservationModel {
   }
 
   /**
+   * Récupère les réservations correspondant aux filtres, SANS pagination.
+   * Utilisé pour les exports (PDF / Excel).
+   * @param {Object} filters Mêmes filtres que findAll (hors page/limit)
+   */
+  async findForExport(filters = {}) {
+    let query = `
+      SELECT
+        r.id, r.date, r.heure_debut, r.heure_fin, r.objet, r.nb_participants, r.statut,
+        u.nom as utilisateur_nom,
+        u.prenom as utilisateur_prenom,
+        u.email as utilisateur_email,
+        s.nom as salle_nom
+      FROM reservations r
+      LEFT JOIN utilisateurs u ON r.utilisateur_id = u.id
+      LEFT JOIN salles s ON r.salle_id = s.id
+      WHERE 1=1
+    `;
+    const params = [];
+
+    if (filters.utilisateurId) {
+      query += ` AND r.utilisateur_id = ?`;
+      params.push(filters.utilisateurId);
+    }
+    if (filters.salleId) {
+      query += ` AND r.salle_id = ?`;
+      params.push(filters.salleId);
+    }
+    if (filters.statut) {
+      query += ` AND r.statut = ?`;
+      params.push(filters.statut);
+    }
+    if (filters.date) {
+      query += ` AND r.date = ?`;
+      params.push(filters.date);
+    }
+    if (filters.dateDebut && filters.dateFin) {
+      query += ` AND r.date >= ? AND r.date <= ?`;
+      params.push(filters.dateDebut, filters.dateFin);
+    } else if (filters.dateDebut) {
+      query += ` AND r.date >= ?`;
+      params.push(filters.dateDebut);
+    } else if (filters.dateFin) {
+      query += ` AND r.date <= ?`;
+      params.push(filters.dateFin);
+    }
+
+    query += ` ORDER BY r.date DESC, r.heure_debut ASC`;
+
+    const connection = await pool.getConnection();
+    try {
+      const [rows] = await connection.execute(query, params);
+      return rows;
+    } finally {
+      connection.release();
+    }
+  }
+
+  /**
+   * Récupère les réservations validées d'une date donnée, avec les coordonnées
+   * de l'utilisateur (email + téléphone) pour l'envoi des rappels.
+   * @param {string} date Format "YYYY-MM-DD"
+   */
+  async findForRappel(date) {
+    const query = `
+      SELECT
+        r.id, r.date, r.heure_debut, r.heure_fin, r.objet, r.nb_participants,
+        u.nom as utilisateur_nom,
+        u.prenom as utilisateur_prenom,
+        u.email,
+        u.telephone,
+        s.nom as salle_nom
+      FROM reservations r
+      JOIN utilisateurs u ON r.utilisateur_id = u.id
+      JOIN salles s ON r.salle_id = s.id
+      WHERE r.date = ? AND r.statut = 'validee'
+      ORDER BY r.heure_debut ASC
+    `;
+
+    const connection = await pool.getConnection();
+    try {
+      const [rows] = await connection.execute(query, [date]);
+      return rows;
+    } finally {
+      connection.release();
+    }
+  }
+
+  /**
    * Met à jour une réservation (champs modifiables)
    */
   async update(id, reservationData) {
@@ -251,14 +342,17 @@ class ReservationModel {
 
   /**
    * Change le statut d'une réservation
+   * Le motif est écrit dans la colonne correspondant au statut :
+   * 'refusee' -> motif_refus, 'annulee' -> motif_annulation
    */
-  async updateStatut(id, nouveauStatut, motifRefus = null) {
+  async updateStatut(id, nouveauStatut, motif = null) {
     let query = `UPDATE reservations SET statut = ?, updated_at = NOW()`;
     const params = [nouveauStatut];
 
-    if (motifRefus) {
-      query += `, motif_refus = ?`;
-      params.push(motifRefus);
+    if (motif) {
+      const colonneMotif = nouveauStatut === 'annulee' ? 'motif_annulation' : 'motif_refus';
+      query += `, ${colonneMotif} = ?`;
+      params.push(motif);
     }
 
     query += ` WHERE id = ?`;

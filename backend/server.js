@@ -1,8 +1,13 @@
 // server.js
+// Fuseau horaire de la plateforme : Cameroun (Africa/Douala, UTC+1, sans heure d'été).
+// Défini avant tout require afin que toutes les dates (logs, new Date(), MySQL) utilisent l'heure du Cameroun.
+process.env.TZ = process.env.TZ || 'Africa/Douala';
+
 require('dotenv').config();
 const app = require('./app');
 const logger = require('./config/logger');
 const notificationService = require('./services/notificationService');
+const scheduler = require('./services/scheduler');
 
 const PORT = process.env.PORT || 5000;
 
@@ -23,6 +28,9 @@ const server = app.listen(PORT, () => {
   logger.info(`Serveur SIGES-MINPOSTEL démarré sur le port ${PORT}`);
   logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
   logger.info(`Documentation API: http://localhost:${PORT}/api/docs`);
+
+  // Démarrer les tâches planifiées (rappels automatiques).
+  scheduler.demarrer();
 });
 
 // Graceful shutdown
